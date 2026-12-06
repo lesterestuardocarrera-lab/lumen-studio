@@ -10,14 +10,16 @@ const btn = (on: boolean) =>
 
 export default function FormatPanel({
   style: partial,
+  base,
   onChange,
   onWrap,
 }: {
   style?: Partial<TextStyle>;
+  base?: Partial<TextStyle>; // formato heredado (p. ej. el de toda la canción)
   onChange: (s: Partial<TextStyle>) => void;
   onWrap: (mark: string) => void; // aplica la marca al texto seleccionado
 }) {
-  const s = withDefaults(partial);
+  const s = withDefaults({ ...base, ...partial });
   const set = (patch: Partial<TextStyle>) => onChange({ ...partial, ...patch });
 
   return (
@@ -45,7 +47,7 @@ export default function FormatPanel({
 
       <div>
         <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
-          Toda la canción
+          Texto completo
         </div>
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => set({ bold: !s.bold })} className={btn(s.bold)} title="Negrita">

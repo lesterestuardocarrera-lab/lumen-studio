@@ -15,6 +15,7 @@ export type Song = {
   linesPerSlide: number;
   updatedAt: number;
   style?: Partial<TextStyle>; // formato personalizado (opcional)
+  slideStyles?: Record<string, Partial<TextStyle>>; // formato por diapositiva (clave: su texto)
 };
 
 export type LiveState = {
