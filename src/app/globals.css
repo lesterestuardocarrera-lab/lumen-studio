@@ -9,3 +9,28 @@ body {
   color: #f1f5f9;
   font-family: var(--font-sans);
 }
+
+/* ---- Animaciones de texto (ver src/lib/animations.ts) ---- */
+@keyframes lumen-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lumen-slide-up {
+  from { opacity: 0; transform: translateY(0.6em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lumen-slide-left {
+  from { opacity: 0; transform: translateX(1.5em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lumen-zoom {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lumen-blur {
+  from { opacity: 0; filter: blur(0.3em); }
+  to { opacity: 1; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="lumen-"] { animation-duration: 0.01s !important; }
+}

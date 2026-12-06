@@ -1,13 +1,16 @@
 import type { LiveState } from "@/lib/store";
+import { lineAnimation } from "@/lib/animations";
 
 // Dibuja una diapositiva. El texto escala con el tamaño del contenedor,
 // así se ve igual en la miniatura, la vista previa y el proyector.
 export default function SlideView({
   state,
   className = "",
+  animate = false,
 }: {
   state: LiveState;
   className?: string;
+  animate?: boolean; // las miniaturas no se animan
 }) {
   const { slide, blank, hideText, background, fontScale } = state;
   const lines = slide?.lines ?? [];
@@ -24,9 +27,18 @@ export default function SlideView({
       style={{ containerType: "size", background: blank ? "#000" : background }}
     >
       {!blank && !hideText && lines.length > 0 && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-[6cqw] text-center font-semibold leading-tight text-white [text-shadow:0_0.4cqh_1.2cqh_rgba(0,0,0,.6)]">
+        <div
+          // La clave cambia con cada diapositiva (o animación): así se repite.
+          key={`${state.animation}|${lines.join("\n")}`}
+          className="absolute inset-0 flex flex-col items-center justify-center px-[6cqw] text-center font-semibold leading-tight text-white [text-shadow:0_0.4cqh_1.2cqh_rgba(0,0,0,.6)]">
           {lines.map((l, i) => (
-            <p key={i} style={{ fontSize }}>
+            <p
+              key={i}
+              style={{
+                fontSize,
+                ...(animate ? lineAnimation(state.animation, state.animSpeed, i) : {}),
+              }}
+            >
               {l}
             </p>
           ))}

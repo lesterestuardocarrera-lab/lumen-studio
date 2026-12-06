@@ -8,6 +8,7 @@ import ConnectionBadge from "@/components/ConnectionBadge";
 import OutputsDialog from "@/components/OutputsDialog";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
+import { ANIMATIONS, SPEEDS } from "@/lib/animations";
 import { splitLyrics, type Slide } from "@/lib/slides";
 import {
   DEFAULT_LIVE,
@@ -367,7 +368,7 @@ export default function Operador() {
             <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-400">
               <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> En vivo
             </div>
-            <SlideView state={live} className="aspect-video w-full rounded-lg ring-1 ring-slate-700" />
+            <SlideView state={live} className="aspect-video w-full rounded-lg ring-1 ring-slate-700" animate />
           </div>
           <div className="grid grid-cols-3 gap-2 text-sm">
             <button
@@ -405,6 +406,40 @@ export default function Operador() {
                   style={{ background: b.css }}
                 >
                   {b.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Animación
+              </span>
+              <select
+                value={live.animSpeed}
+                onChange={(e) => update({ animSpeed: Number(e.target.value) })}
+                className="rounded-md bg-slate-900 px-2 py-0.5 text-xs ring-1 ring-slate-700"
+                title="Velocidad"
+              >
+                {SPEEDS.map((sp) => (
+                  <option key={sp.value} value={sp.value}>
+                    {sp.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {ANIMATIONS.map((a) => (
+                <button
+                  key={a.id}
+                  onClick={() => update({ animation: a.id })}
+                  className={`rounded-md px-2 py-1.5 text-xs ${
+                    live.animation === a.id
+                      ? "bg-amber-500 font-semibold text-slate-950"
+                      : "bg-slate-800 hover:bg-slate-700"
+                  }`}
+                >
+                  {a.name}
                 </button>
               ))}
             </div>

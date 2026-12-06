@@ -60,7 +60,7 @@ export default function Salida() {
         {cfg.type === "stage" ? (
           <StageView state={state} showClock={cfg.showClock} className="h-full w-full" />
         ) : (
-          <SlideView state={state} className="h-full w-full" />
+          <SlideView state={state} className="h-full w-full" animate />
         )}
       </div>
       {!isFull && (

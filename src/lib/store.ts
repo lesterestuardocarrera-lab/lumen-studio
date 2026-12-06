@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import type { Slide } from "./slides";
+import type { AnimationId } from "./animations";
 
 export type Song = {
   id: string;
@@ -22,6 +23,8 @@ export type LiveState = {
   fontScale: number;
   next: Slide | null; // siguiente diapositiva (para el monitor de escenario)
   songTitle: string;
+  animation: AnimationId;
+  animSpeed: number; // segundos
 };
 
 const SONGS_KEY = "lumen.songs.v1";
@@ -36,6 +39,8 @@ export const DEFAULT_LIVE: LiveState = {
   fontScale: 1,
   next: null,
   songTitle: "",
+  animation: "fade",
+  animSpeed: 0.6,
 };
 
 const SAMPLE: Song = {
