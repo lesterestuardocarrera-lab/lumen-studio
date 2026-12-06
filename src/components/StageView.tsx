@@ -37,6 +37,9 @@ export default function StageView({
     >
       <div className="flex items-center justify-between text-[3.5cqh] text-slate-400">
         <span className="truncate">
+          <span className="mr-[1.5cqh] rounded bg-slate-800 px-[1cqh] text-[2.4cqh] uppercase tracking-wide text-amber-400">
+            Escenario
+          </span>
           {state.songTitle}
           {cur?.label ? ` · ${cur.label}` : ""}
         </span>

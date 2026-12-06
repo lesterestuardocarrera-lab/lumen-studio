@@ -171,6 +171,13 @@ export default function OutputsDialog({
                       />
                       Activa
                     </label>
+                    <span
+                      className={`rounded px-2 py-0.5 text-xs font-semibold ${
+                        o.type === "stage" ? "bg-sky-500/15 text-sky-300" : "bg-amber-500/15 text-amber-300"
+                      }`}
+                    >
+                      {o.type === "stage" ? "🎤 Escenario" : "👥 Congregación"}
+                    </span>
                     <input
                       value={o.name}
                       onChange={(e) => update(o.id, { name: e.target.value })}
@@ -232,9 +239,10 @@ export default function OutputsDialog({
                           className="accent-amber-500"
                         />
                         Mostrar reloj
+                        <span className="text-xs text-slate-500">· letra blanca sobre negro, sin fondo ni animación</span>
                       </label>
                     ) : (
-                      <span className="text-xs text-slate-500">Muestra la letra con el fondo elegido.</span>
+                      <span className="text-xs text-slate-500">Muestra la letra con el fondo y la animación elegidos.</span>
                     )}
                     <div className="flex gap-2">
                       <button
