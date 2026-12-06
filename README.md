@@ -11,8 +11,14 @@ Plataforma para iglesias. Primer módulo: **proyección de letras de alabanza**.
   pantalla negra, **Esc** limpiar.
 - **Ventana de salida** (`/salida`): se abre con «Abrir proyector»; arrástrala
   al proyector y haz doble clic para pantalla completa.
-- Las canciones se guardan **en el navegador** (funciona sin internet).
-  La nube (cuentas, sincronización) vendrá después con Supabase.
+- Las canciones se guardan **en el navegador**.
+- **Modo sin conexión instalable (PWA)**: al abrir la app una vez con internet,
+  queda guardada en el equipo y abre aunque se caiga la conexión. En Chrome o
+  Edge aparece el botón «Instalar» en la barra de direcciones para tenerla como
+  programa. El service worker está en `public/sw.js`.
+- La nube (cuentas, sincronización) vendrá después con Supabase.
+
+Publicado en: https://lumen-studio-lemon.vercel.app/
 
 ## Cómo verlo en tu computadora
 
@@ -37,7 +43,5 @@ Plataforma para iglesias. Primer módulo: **proyección de letras de alabanza**.
 
 ## Próximos pasos
 
-1. Subir el código a GitHub y publicarlo gratis en Vercel.
-2. Modo sin conexión completo (PWA instalable).
-3. Cuentas de iglesia y sincronización en la nube (Supabase).
-4. Fondos de imagen/video, Biblia, orden del servicio.
+1. Cuentas de iglesia y sincronización en la nube (Supabase).
+2. Fondos de imagen/video, Biblia, orden del servicio.

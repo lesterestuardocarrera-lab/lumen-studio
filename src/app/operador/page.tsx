@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SlideView from "@/components/SlideView";
+import ConnectionBadge from "@/components/ConnectionBadge";
 import { splitLyrics, type Slide } from "@/lib/slides";
 import {
   DEFAULT_LIVE,
@@ -134,6 +135,7 @@ export default function Operador() {
           <span className="text-amber-400">✦</span> Lumen Studio
         </Link>
         <div className="flex items-center gap-2 text-sm">
+          <ConnectionBadge />
           <span className="hidden text-slate-400 md:inline">
             ← → avanzar · B pantalla negra · Esc limpiar
           </span>
