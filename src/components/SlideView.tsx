@@ -1,6 +1,8 @@
 import type { LiveState } from "@/lib/store";
 import { lineAnimation } from "@/lib/animations";
 import MediaLayer from "./MediaLayer";
+import YouTubeLayer from "./YouTubeLayer";
+import { thumbUrl } from "@/lib/youtube";
 import { renderMarks, stripMarks, textCss, withDefaults } from "@/lib/format";
 
 // Dibuja una diapositiva. El texto escala con el tamaño del contenedor,
@@ -11,15 +13,18 @@ export default function SlideView({
   animate = false,
   mediaUrl = null,
   sound = false,
+  preview = false,
 }: {
   state: LiveState;
   className?: string;
   animate?: boolean; // las miniaturas no se animan
   mediaUrl?: string | null; // archivo del recurso personal en vivo
   sound?: boolean;
+  preview?: boolean; // vista previa del operador: YouTube como imagen fija
 }) {
   const { blank, background, fontScale } = state;
-  const showMedia = !!(state.media && mediaUrl && !blank);
+  const isYT = state.media?.kind === "youtube";
+  const showMedia = !!(state.media && (mediaUrl || (isYT && (preview || animate))) && !blank);
   const mediaAsSlide = showMedia && state.media?.mode === "slide";
   const slide = mediaAsSlide ? null : state.slide;
   const hideText = state.hideText;
@@ -37,7 +42,21 @@ export default function SlideView({
       className={`relative overflow-hidden ${className}`}
       style={{ containerType: "size", background: blank ? "#000" : background }}
     >
-      {showMedia && <MediaLayer state={state} url={mediaUrl!} sound={sound} />}
+      {showMedia &&
+        (isYT ? (
+          preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={thumbUrl(state.media!.ytId!)}
+              alt=""
+              className="absolute inset-0 h-full w-full bg-black object-cover"
+            />
+          ) : (
+            <YouTubeLayer state={state} sound={sound} />
+          )
+        ) : (
+          <MediaLayer state={state} url={mediaUrl!} sound={sound} />
+        ))}
       {!blank && !hideText && lines.length > 0 && (
         <div
           // La clave cambia con cada diapositiva (o animación): así se repite.

@@ -9,6 +9,7 @@ import OutputsDialog from "@/components/OutputsDialog";
 import BiblePanel from "@/components/BiblePanel";
 import SongEditor from "@/components/SongEditor";
 import ResourcesPanel from "@/components/ResourcesPanel";
+import YouTubePanel from "@/components/YouTubePanel";
 import { setLiveMediaFile, useLiveMediaUrl } from "@/lib/media";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
@@ -61,9 +62,9 @@ export default function Operador() {
   }, [live]);
   const getLive = useCallback(() => liveRef.current, []);
   const liveMediaUrl = useLiveMediaUrl(live.media?.id);
-  const [bgTab, setBgTab] = useState<"gradient" | "solid" | "personal">(
-    "gradient",
-  );
+  const [bgTab, setBgTab] = useState<
+    "gradient" | "solid" | "personal" | "youtube"
+  >("gradient");
   const [trayOpen, setTrayOpen] = useState(true);
   // Elegir un fondo de color quita un recurso personal usado como fondo.
   const setBackground = (css: string) =>
@@ -548,6 +549,7 @@ export default function Operador() {
               className="aspect-video w-full rounded-lg ring-1 ring-slate-700"
               animate
               mediaUrl={liveMediaUrl}
+              preview
             />
           </div>
           <div className="grid grid-cols-3 gap-2 text-sm">
@@ -637,6 +639,7 @@ export default function Operador() {
                 ["gradient", "Degradados"],
                 ["solid", "Sólidos"],
                 ["personal", "Recursos personales"],
+                ["youtube", "YouTube"],
               ] as const
             ).map(([t, label]) => (
               <button
@@ -662,7 +665,7 @@ export default function Operador() {
         <div
           className={`${trayOpen ? "flex" : "hidden"} h-[150px] gap-3 px-3 pb-3`}
         >
-          <div className="min-w-0 flex-1">
+          <div className={bgTab === "youtube" ? "hidden" : "min-w-0 flex-1"}>
             {bgTab === "gradient" && (
               <div className="flex h-full gap-2 overflow-x-auto pb-1">
                 {BACKGROUNDS.map((b) => (
@@ -729,11 +732,32 @@ export default function Operador() {
               />
             </div>
           </div>
+          {bgTab === "youtube" && (
+            <div className="min-w-0 flex-1">
+              <YouTubePanel
+                liveMedia={live.media}
+                onLive={(media) => {
+                  void setLiveMediaFile(null);
+                  update({
+                    media,
+                    blank: false,
+                    videoPaused: false,
+                    videoRestart: 0,
+                  });
+                }}
+              />
+            </div>
+          )}
           {live.media && (
             <div className="flex w-64 shrink-0 flex-col gap-2 rounded-lg bg-slate-900 p-2.5 ring-1 ring-slate-800">
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate">
-                  {live.media.kind === "video" ? "🎬" : "🖼"} {live.media.name}
+                  {live.media.kind === "youtube"
+                    ? "▶️"
+                    : live.media.kind === "video"
+                      ? "🎬"
+                      : "🖼"}{" "}
+                  {live.media.name}
                   <span className="ml-1 text-xs text-slate-500">
                     (
                     {live.media.mode === "slide"
@@ -752,35 +776,54 @@ export default function Operador() {
                   Quitar
                 </button>
               </div>
-              {live.media.kind === "video" && (
-                <div className="grid grid-cols-4 gap-1.5 text-xs">
-                  <button
-                    onClick={() => update({ videoPaused: !live.videoPaused })}
-                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
-                  >
-                    {live.videoPaused ? "▶ Play" : "⏸ Pausa"}
-                  </button>
-                  <button
-                    onClick={() =>
-                      update({ videoRestart: Date.now(), videoPaused: false })
-                    }
-                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
-                  >
-                    ⏮ Inicio
-                  </button>
-                  <button
-                    onClick={() => update({ videoMuted: !live.videoMuted })}
-                    className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
-                  >
-                    {live.videoMuted ? "🔇 Mudo" : "🔊 Sonido"}
-                  </button>
-                  <button
-                    onClick={() => update({ videoLoop: !live.videoLoop })}
-                    className={`rounded-md py-1.5 ${live.videoLoop ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
-                  >
-                    🔁 Repetir
-                  </button>
-                </div>
+              {live.media.kind !== "image" && (
+                <>
+                  <div className="grid grid-cols-4 gap-1.5 text-xs">
+                    <button
+                      onClick={() => update({ videoPaused: !live.videoPaused })}
+                      className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                    >
+                      {live.videoPaused ? "▶ Play" : "⏸ Pausa"}
+                    </button>
+                    <button
+                      onClick={() =>
+                        update({ videoRestart: Date.now(), videoPaused: false })
+                      }
+                      className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                    >
+                      ⏮ Inicio
+                    </button>
+                    <button
+                      onClick={() => update({ videoMuted: !live.videoMuted })}
+                      className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                    >
+                      {live.videoMuted ? "🔇 Mudo" : "🔊 Sonido"}
+                    </button>
+                    <button
+                      onClick={() => update({ videoLoop: !live.videoLoop })}
+                      className={`rounded-md py-1.5 ${live.videoLoop ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                    >
+                      🔁 Repetir
+                    </button>
+                  </div>
+                  <label className="flex items-center gap-2 text-xs text-slate-400">
+                    Volumen
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={live.videoVolume ?? 100}
+                      onChange={(e) =>
+                        update({ videoVolume: Number(e.target.value) })
+                      }
+                      className="flex-1 accent-amber-500"
+                    />
+                    <span className="w-8 text-right tabular-nums">
+                      {live.videoVolume ?? 100}
+                    </span>
+                  </label>
+                </>
               )}
             </div>
           )}

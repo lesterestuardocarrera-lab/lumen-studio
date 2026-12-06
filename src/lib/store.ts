@@ -34,13 +34,16 @@ export type LiveState = {
   videoMuted: boolean;
   videoLoop: boolean;
   videoRestart: number; // cambia para volver a empezar el video
+  videoVolume: number; // 0 a 100
 };
 
 export type LiveMedia = {
   id: string;
   name: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "youtube";
   mode: "slide" | "background"; // en lugar de la letra, o detrás de ella
+  ytId?: string; // id del video de YouTube
+  start?: number; // segundo de inicio (YouTube)
   fit: "cover" | "contain"; // llenar la pantalla o mostrar completo
 };
 
@@ -63,6 +66,7 @@ export const DEFAULT_LIVE: LiveState = {
   videoMuted: false,
   videoLoop: true,
   videoRestart: 0,
+  videoVolume: 100,
 };
 
 const SAMPLE: Song = {

@@ -30,6 +30,7 @@ export default function MediaLayer({
     const v = ref.current;
     if (!v) return;
     v.muted = !sound || state.videoMuted;
+    v.volume = Math.min(1, Math.max(0, (state.videoVolume ?? 100) / 100));
     v.loop = state.videoLoop;
     if (state.videoPaused) v.pause();
     else
@@ -38,7 +39,7 @@ export default function MediaLayer({
         v.muted = true;
         v.play().catch(() => {});
       });
-  }, [sound, state.videoMuted, state.videoLoop, state.videoPaused, url]);
+  }, [sound, state.videoMuted, state.videoVolume, state.videoLoop, state.videoPaused, url]);
 
   useEffect(() => {
     if (ref.current && state.videoRestart) ref.current.currentTime = 0;
