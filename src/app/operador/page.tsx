@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SlideView from "@/components/SlideView";
 import ConnectionBadge from "@/components/ConnectionBadge";
-import { closeProjector, openProjector } from "@/lib/projector";
+import OutputsDialog from "@/components/OutputsDialog";
+import { closeOutputs, openOutputs } from "@/lib/projector";
+import { loadOutputs, type OutputConfig } from "@/lib/outputs";
 import { splitLyrics, type Slide } from "@/lib/slides";
 import {
   DEFAULT_LIVE,
@@ -56,14 +58,23 @@ export default function Operador() {
     });
   };
 
-  const goLive = useCallback((slide: Slide | null, index: number | null) => {
-    setLiveIndex(index);
-    setLive((prev) => {
-      const next = { ...prev, slide, blank: false };
-      publishLive(next);
-      return next;
-    });
-  }, []);
+  const goLive = useCallback(
+    (slide: Slide | null, index: number | null) => {
+      setLiveIndex(index);
+      setLive((prev) => {
+        const next = {
+          ...prev,
+          slide,
+          blank: false,
+          next: index !== null ? (slides[index + 1] ?? null) : null,
+          songTitle: slide ? (song?.title ?? "") : "",
+        };
+        publishLive(next);
+        return next;
+      });
+    },
+    [slides, song],
+  );
 
   const persist = (next: Song[]) => {
     setSongs(next);
@@ -123,19 +134,32 @@ export default function Operador() {
   });
 
   const [notice, setNotice] = useState<string | null>(null);
+  const [outputs, setOutputs] = useState<OutputConfig[]>([]);
+  const [showOutputs, setShowOutputs] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOutputs(loadOutputs());
+  }, []);
+
   const openOutput = async () => {
-    const r = await openProjector();
-    setNotice(
-      r.mode === "second-screen"
-        ? `Proyectando en «${r.label}». Si no quedó en pantalla completa, haz un clic en la imagen del proyector.`
-        : r.mode === "single-screen"
-          ? "No encontré un proyector conectado. Conéctalo (o elige «Extender» en la configuración de pantalla) y pulsa «Proyectar» otra vez."
-          : r.mode === "denied"
-            ? "No se dio permiso para usar tus pantallas. Haz clic en el candado junto a la dirección, activa «Administración de ventanas» y pulsa «Proyectar» otra vez."
-          : r.mode === "blocked"
-            ? "El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio y vuelve a intentar."
-            : "Para proyectar directo en el proyector usa Chrome o Edge y acepta el permiso de pantallas. Por ahora arrastra la ventana al proyector y haz doble clic.",
-    );
+    const r = await openOutputs(outputs.length ? outputs : loadOutputs());
+    const parts: string[] = [];
+    if (r.opened.length) parts.push(`Proyectando: ${r.opened.join(", ")}.`);
+    if (r.missing.length)
+      parts.push(`No encontré la pantalla de ${r.missing.join(", ")}; se abrió como ventana flotante.`);
+    if (r.blocked.length)
+      parts.push(
+        `El navegador bloqueó ${r.blocked.join(", ")}. Permite las ventanas emergentes para este sitio y vuelve a pulsar «Proyectar».`,
+      );
+    if (r.detect && !r.detect.ok)
+      parts.push(
+        r.detect.reason === "denied"
+          ? "Para proyectar directo en el proyector, haz clic en el candado junto a la dirección y activa «Administración de ventanas»."
+          : "Para proyectar directo en el proyector usa Chrome o Edge.",
+      );
+    else if (r.detect?.ok && r.detect.screens.length === 1)
+      parts.push("Solo veo una pantalla: conecta el proyector en modo «Extender».");
+    setNotice(parts.join(" ") || null);
   };
 
   const filtered = songs.filter((s) =>
@@ -154,8 +178,14 @@ export default function Operador() {
             ← → avanzar · B pantalla negra · Esc limpiar
           </span>
           <button
+            onClick={() => setShowOutputs(true)}
+            className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
+          >
+            ⚙ Configurar salidas
+          </button>
+          <button
             onClick={() => {
-              closeProjector();
+              closeOutputs();
               setNotice(null);
             }}
             className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
@@ -170,6 +200,10 @@ export default function Operador() {
           </button>
         </div>
       </header>
+
+      {showOutputs && (
+        <OutputsDialog outputs={outputs} onChange={setOutputs} onClose={() => setShowOutputs(false)} />
+      )}
 
       {notice && (
         <div className="flex items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">

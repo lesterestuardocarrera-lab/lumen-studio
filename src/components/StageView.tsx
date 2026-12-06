@@ -1,0 +1,60 @@
+"use client";
+// Monitor de escenario: lo que ven los músicos / el predicador.
+import { useEffect, useState } from "react";
+import type { LiveState } from "@/lib/store";
+
+function Clock() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="tabular-nums">
+      {now?.toLocaleTimeString("es-GT", { hour: "2-digit", minute: "2-digit" }) ?? ""}
+    </span>
+  );
+}
+
+export default function StageView({
+  state,
+  showClock,
+  className = "",
+}: {
+  state: LiveState;
+  showClock: boolean;
+  className?: string;
+}) {
+  const cur = state.slide;
+  const nxt = state.next;
+  return (
+    <div
+      className={`flex flex-col bg-black p-[2.5cqh] text-white ${className}`}
+      style={{ containerType: "size" }}
+    >
+      <div className="flex items-center justify-between text-[3.5cqh] text-slate-400">
+        <span className="truncate">
+          {state.songTitle}
+          {cur?.label ? ` · ${cur.label}` : ""}
+        </span>
+        <span className="flex items-center gap-[2cqh]">
+          {state.blank && <span className="rounded bg-red-600 px-[1cqh] text-white">NEGRO</span>}
+          {showClock && <Clock />}
+        </span>
+      </div>
+      <div className="flex flex-[3] flex-col items-center justify-center text-center text-[7cqh] font-semibold leading-tight">
+        {cur ? cur.lines.map((l, i) => <p key={i}>{l}</p>) : <p className="text-slate-600">—</p>}
+      </div>
+      <div className="flex-[1.4] border-t border-slate-700 pt-[1.5cqh]">
+        <div className="text-[2.8cqh] uppercase tracking-wide text-amber-400">
+          Siguiente{nxt?.label ? ` · ${nxt.label}` : ""}
+        </div>
+        <div className="text-[4.5cqh] leading-tight text-slate-300">
+          {nxt ? nxt.lines.map((l, i) => <p key={i}>{l}</p>) : <p className="text-slate-600">Fin</p>}
+        </div>
+      </div>
+    </div>
+  );
+}

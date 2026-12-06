@@ -20,6 +20,8 @@ export type LiveState = {
   hideText: boolean; // solo fondo
   background: string; // color o degradado CSS
   fontScale: number;
+  next: Slide | null; // siguiente diapositiva (para el monitor de escenario)
+  songTitle: string;
 };
 
 const SONGS_KEY = "lumen.songs.v1";
@@ -32,6 +34,8 @@ export const DEFAULT_LIVE: LiveState = {
   hideText: false,
   background: "linear-gradient(135deg,#0f172a,#1e1b4b)",
   fontScale: 1,
+  next: null,
+  songTitle: "",
 };
 
 const SAMPLE: Song = {
