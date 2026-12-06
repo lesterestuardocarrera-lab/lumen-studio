@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import SlideView from "@/components/SlideView";
 import ConnectionBadge from "@/components/ConnectionBadge";
+import { closeProjector, openProjector } from "@/lib/projector";
 import { splitLyrics, type Slide } from "@/lib/slides";
 import {
   DEFAULT_LIVE,
@@ -121,8 +122,21 @@ export default function Operador() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const openOutput = () =>
-    window.open("/salida", "lumen-salida", "popup,width=1280,height=720");
+  const [notice, setNotice] = useState<string | null>(null);
+  const openOutput = async () => {
+    const r = await openProjector();
+    setNotice(
+      r.mode === "second-screen"
+        ? `Proyectando en «${r.label}». Si no quedó en pantalla completa, haz un clic en la imagen del proyector.`
+        : r.mode === "single-screen"
+          ? "No encontré un proyector conectado. Conéctalo (o elige «Extender» en la configuración de pantalla) y pulsa «Proyectar» otra vez."
+          : r.mode === "denied"
+            ? "No se dio permiso para usar tus pantallas. Haz clic en el candado junto a la dirección, activa «Administración de ventanas» y pulsa «Proyectar» otra vez."
+          : r.mode === "blocked"
+            ? "El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio y vuelve a intentar."
+            : "Para proyectar directo en el proyector usa Chrome o Edge y acepta el permiso de pantallas. Por ahora arrastra la ventana al proyector y haz doble clic.",
+    );
+  };
 
   const filtered = songs.filter((s) =>
     (s.title + " " + s.author).toLowerCase().includes(query.toLowerCase()),
@@ -140,13 +154,31 @@ export default function Operador() {
             ← → avanzar · B pantalla negra · Esc limpiar
           </span>
           <button
+            onClick={() => {
+              closeProjector();
+              setNotice(null);
+            }}
+            className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
+          >
+            Detener
+          </button>
+          <button
             onClick={openOutput}
             className="rounded-md bg-amber-500 px-3 py-1.5 font-semibold text-slate-950 hover:bg-amber-400"
           >
-            Abrir proyector
+            ▶ Proyectar
           </button>
         </div>
       </header>
+
+      {notice && (
+        <div className="flex items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-amber-300 hover:text-white">
+            ✕
+          </button>
+        </div>
+      )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_1fr_340px]">
         {/* Biblioteca */}
@@ -356,8 +388,9 @@ export default function Operador() {
             />
           </label>
           <p className="text-xs leading-relaxed text-slate-500">
-            Consejo: pulsa «Abrir proyector», arrastra esa ventana a la pantalla del
-            proyector y haz doble clic en ella para ponerla en pantalla completa.
+            Consejo: conecta el proyector en modo «Extender» y pulsa «Proyectar».
+            La primera vez, Chrome o Edge te pedirán permiso para usar tus
+            pantallas: acéptalo y la letra saldrá directo en el proyector.
           </p>
         </aside>
       </div>
