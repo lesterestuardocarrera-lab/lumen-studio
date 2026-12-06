@@ -135,6 +135,8 @@ async function storedFile(): Promise<File | null> {
   return v;
 }
 
+const later = (u: string) => setTimeout(() => URL.revokeObjectURL(u), 8000);
+
 /** URL del archivo en vivo (para la ventana de salida y la vista previa). */
 export function useLiveMediaUrl(id: string | null | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -146,7 +148,8 @@ export function useLiveMediaUrl(id: string | null | undefined): string | null {
       if (!alive) return;
       const fid = file ? mediaId(file) : null;
       if (fid === shownId) return;
-      if (current) URL.revokeObjectURL(current);
+      // Se libera un poco después: el fondo anterior sigue visible durante el efecto.
+      if (current) later(current);
       current = file ? URL.createObjectURL(file) : null;
       shownId = fid;
       setUrl(current);
@@ -161,7 +164,7 @@ export function useLiveMediaUrl(id: string | null | undefined): string | null {
     return () => {
       alive = false;
       listeners.delete(accept);
-      if (current) URL.revokeObjectURL(current);
+      if (current) later(current);
     };
   }, [id]);
   return url;

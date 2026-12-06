@@ -2,6 +2,7 @@ import type { LiveState } from "@/lib/store";
 import { lineAnimation } from "@/lib/animations";
 import MediaLayer from "./MediaLayer";
 import YouTubeLayer from "./YouTubeLayer";
+import BackgroundStack from "./BackgroundStack";
 import { thumbUrl } from "@/lib/youtube";
 import { renderMarks, stripMarks, textCss, withDefaults } from "@/lib/format";
 
@@ -24,7 +25,8 @@ export default function SlideView({
 }) {
   const { blank, background, fontScale } = state;
   const isYT = state.media?.kind === "youtube";
-  const showMedia = !!(state.media && (mediaUrl || (isYT && (preview || animate))) && !blank);
+  // En el proyector (animate) el recurso cuenta aunque su archivo aún esté cargando.
+  const showMedia = !!(state.media && !blank && (animate || mediaUrl || (isYT && preview)));
   const mediaAsSlide = showMedia && state.media?.mode === "slide";
   const slide = mediaAsSlide ? null : state.slide;
   const hideText = state.hideText;
@@ -42,7 +44,8 @@ export default function SlideView({
       className={`relative overflow-hidden ${className}`}
       style={{ containerType: "size", background: blank ? "#000" : background }}
     >
-      {showMedia &&
+      {animate && <BackgroundStack state={state} mediaUrl={mediaUrl} sound={sound} />}
+      {!animate && showMedia &&
         (isYT ? (
           preview ? (
             // eslint-disable-next-line @next/next/no-img-element

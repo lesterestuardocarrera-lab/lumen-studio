@@ -40,7 +40,15 @@ function loadApi(): Promise<void> {
   return apiPromise;
 }
 
-export default function YouTubeLayer({ state, sound }: { state: LiveState; sound: boolean }) {
+export default function YouTubeLayer({
+  state,
+  sound,
+  quiet = false,
+}: {
+  state: LiveState;
+  sound: boolean;
+  quiet?: boolean; // capa que está saliendo: no avisa al operador
+}) {
   const media = state.media!;
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<YTPlayer | null>(null);
@@ -158,7 +166,7 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
 
   // Enviar tiempo y estado al operador.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || quiet) return;
     const t = setInterval(() => {
       const p = player.current;
       if (!p) return;
@@ -172,7 +180,7 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
       });
     }, 500);
     return () => clearInterval(t);
-  }, [sound, ready, needsClick]);
+  }, [sound, quiet, ready, needsClick]);
 
   // Un clic en la ventana del proyector activa el sonido.
   useEffect(() => {
@@ -203,7 +211,7 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
         className="pointer-events-none absolute inset-0 bg-black [&>iframe]:h-full [&>iframe]:w-full"
         style={{ transform: "translateZ(0)" }}
       />
-      {needsClick && <SoundButton />}
+      {needsClick && !quiet && <SoundButton />}
     </>
   );
 }

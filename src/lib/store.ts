@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { Slide } from "./slides";
 import type { AnimationId } from "./animations";
 import type { TextStyle } from "./format";
+import type { BgTransition } from "./bgTransitions";
 
 export type Song = {
   id: string;
@@ -36,6 +37,8 @@ export type LiveState = {
   videoRestart: number; // cambia para volver a empezar el video
   videoVolume: number; // 0 a 100
   videoSeek: { t: number; n: number } | null; // ir a un segundo (n cambia en cada orden)
+  bgTransition?: BgTransition; // efecto de entrada de los fondos
+  bgSpeed?: number; // segundos
 };
 
 export type LiveMedia = {
@@ -69,6 +72,8 @@ export const DEFAULT_LIVE: LiveState = {
   videoRestart: 0,
   videoVolume: 100,
   videoSeek: null,
+  bgTransition: "fade",
+  bgSpeed: 1,
 };
 
 const SAMPLE: Song = {

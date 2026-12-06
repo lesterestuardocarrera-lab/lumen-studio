@@ -9,10 +9,12 @@ export default function MediaLayer({
   state,
   url,
   sound = false,
+  quiet = false,
 }: {
   state: LiveState;
   url: string;
   sound?: boolean; // solo una salida reproduce el audio
+  quiet?: boolean; // capa que está saliendo: no avisa al operador
 }) {
   const media = state.media!;
   const ref = useRef<HTMLVideoElement>(null);
@@ -59,13 +61,13 @@ export default function MediaLayer({
 
   // Enviar tiempo al operador.
   useEffect(() => {
-    if (media.kind !== "video") return;
+    if (quiet || media.kind !== "video") return;
     const t = setInterval(() => {
       const v = ref.current;
       if (v) sendStatus({ time: v.currentTime, duration: v.duration || 0, playing: !v.paused, needsClick, sound, muted: v.muted });
     }, 500);
     return () => clearInterval(t);
-  }, [sound, media.kind, needsClick]);
+  }, [sound, quiet, media.kind, needsClick]);
 
   // Un clic en el proyector activa el sonido.
   useEffect(() => {
@@ -93,7 +95,7 @@ export default function MediaLayer({
   return (
     <>
       <video ref={ref} src={url} style={style} playsInline autoPlay muted={!sound} preload="auto" disablePictureInPicture disableRemotePlayback />
-      {needsClick && media.mode === "slide" && <SoundButton />}
+      {needsClick && !quiet && media.mode === "slide" && <SoundButton />}
     </>
   );
 }

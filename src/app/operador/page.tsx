@@ -11,6 +11,7 @@ import SongEditor from "@/components/SongEditor";
 import ResourcesPanel from "@/components/ResourcesPanel";
 import YouTubePanel from "@/components/YouTubePanel";
 import { fmtTime, useMediaStatus } from "@/lib/mediaStatus";
+import { BG_SPEEDS, BG_TRANSITIONS, type BgTransition } from "@/lib/bgTransitions";
 import { setLiveMediaFile, useLiveMediaUrl } from "@/lib/media";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
@@ -664,9 +665,37 @@ export default function Operador() {
               </button>
             ))}
           </div>
+          <label className="ml-auto flex items-center gap-1.5 text-xs text-slate-400">
+            Entrada
+            <select
+              value={live.bgTransition ?? "fade"}
+              onChange={(e) => update({ bgTransition: e.target.value as BgTransition })}
+              className="rounded bg-slate-900 px-1.5 py-1 text-slate-200 ring-1 ring-slate-700"
+              title="Efecto con el que entra cada fondo nuevo en el proyector"
+            >
+              {BG_TRANSITIONS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={live.bgSpeed ?? 1}
+              onChange={(e) => update({ bgSpeed: Number(e.target.value) })}
+              disabled={live.bgTransition === "cut"}
+              className="rounded bg-slate-900 px-1.5 py-1 text-slate-200 ring-1 ring-slate-700 disabled:opacity-40"
+              title="Duración del efecto"
+            >
+              {BG_SPEEDS.map((v) => (
+                <option key={v} value={v}>
+                  {v} s
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             onClick={() => setTrayOpen(!trayOpen)}
-            className="ml-auto rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
             title={trayOpen ? "Ocultar barra" : "Mostrar barra"}
           >
             {trayOpen ? "▾ Ocultar" : "▴ Mostrar"}
