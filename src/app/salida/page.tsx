@@ -6,18 +6,23 @@ import { useEffect, useState } from "react";
 import SlideView from "@/components/SlideView";
 import StageView from "@/components/StageView";
 import { useLiveState } from "@/lib/store";
-import { DEFAULT_OUTPUTS, getOutput, parseResolution, type OutputConfig } from "@/lib/outputs";
+import { useLiveMediaUrl } from "@/lib/media";
+import { DEFAULT_OUTPUTS, getOutput, loadOutputs, parseResolution, type OutputConfig } from "@/lib/outputs";
 
 export default function Salida() {
   const state = useLiveState();
   const [isFull, setIsFull] = useState(true);
   const [cfg, setCfg] = useState<OutputConfig>(DEFAULT_OUTPUTS[0]);
+  const [sound, setSound] = useState(false);
+  const mediaUrl = useLiveMediaUrl(state.media?.id);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("o");
     const load = () => {
       const c = getOutput(id);
       setCfg(c);
+      // Solo la primera salida de congregación reproduce el sonido de los videos.
+      setSound(loadOutputs().find((o) => o.enabled && o.type === "audience")?.id === c.id);
       document.title = `Lumen · ${c.name}`;
     };
     load();
@@ -60,7 +65,7 @@ export default function Salida() {
         {cfg.type === "stage" ? (
           <StageView state={state} showClock={cfg.showClock} className="h-full w-full" />
         ) : (
-          <SlideView state={state} className="h-full w-full" animate />
+          <SlideView state={state} className="h-full w-full" animate mediaUrl={mediaUrl} sound={sound} />
         )}
       </div>
       {!isFull && (

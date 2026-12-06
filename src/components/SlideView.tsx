@@ -1,5 +1,6 @@
 import type { LiveState } from "@/lib/store";
 import { lineAnimation } from "@/lib/animations";
+import MediaLayer from "./MediaLayer";
 import { renderMarks, stripMarks, textCss, withDefaults } from "@/lib/format";
 
 // Dibuja una diapositiva. El texto escala con el tamaño del contenedor,
@@ -8,12 +9,20 @@ export default function SlideView({
   state,
   className = "",
   animate = false,
+  mediaUrl = null,
+  sound = false,
 }: {
   state: LiveState;
   className?: string;
   animate?: boolean; // las miniaturas no se animan
+  mediaUrl?: string | null; // archivo del recurso personal en vivo
+  sound?: boolean;
 }) {
-  const { slide, blank, hideText, background, fontScale } = state;
+  const { blank, background, fontScale } = state;
+  const showMedia = !!(state.media && mediaUrl && !blank);
+  const mediaAsSlide = showMedia && state.media?.mode === "slide";
+  const slide = mediaAsSlide ? null : state.slide;
+  const hideText = state.hideText;
   const lines = slide?.lines ?? [];
   const style = withDefaults(slide?.style);
   const longest = Math.max(1, ...lines.map((l) => stripMarks(l).length)) * (style.uppercase ? 1.15 : 1);
@@ -28,6 +37,7 @@ export default function SlideView({
       className={`relative overflow-hidden ${className}`}
       style={{ containerType: "size", background: blank ? "#000" : background }}
     >
+      {showMedia && <MediaLayer state={state} url={mediaUrl!} sound={sound} />}
       {!blank && !hideText && lines.length > 0 && (
         <div
           // La clave cambia con cada diapositiva (o animación): así se repite.

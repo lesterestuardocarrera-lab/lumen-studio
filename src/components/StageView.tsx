@@ -49,7 +49,15 @@ export default function StageView({
         </span>
       </div>
       <div className="flex flex-[3] flex-col items-center justify-center text-center text-[7cqh] font-semibold leading-tight">
-        {cur ? cur.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>) : <p className="text-slate-600">—</p>}
+        {state.media?.mode === "slide" ? (
+          <p className="text-[5cqh] text-sky-300">
+            {state.media.kind === "video" ? "🎬" : "🖼"} {state.media.name}
+          </p>
+        ) : cur ? (
+          cur.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>)
+        ) : (
+          <p className="text-slate-600">—</p>
+        )}
       </div>
       <div className="flex-[1.4] border-t border-slate-700 pt-[1.5cqh]">
         <div className="text-[2.8cqh] uppercase tracking-wide text-amber-400">

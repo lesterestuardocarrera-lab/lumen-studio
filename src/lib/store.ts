@@ -28,6 +28,20 @@ export type LiveState = {
   songTitle: string;
   animation: AnimationId;
   animSpeed: number; // segundos
+  // Recurso personal en vivo (imagen o video de la carpeta del usuario)
+  media: LiveMedia | null;
+  videoPaused: boolean;
+  videoMuted: boolean;
+  videoLoop: boolean;
+  videoRestart: number; // cambia para volver a empezar el video
+};
+
+export type LiveMedia = {
+  id: string;
+  name: string;
+  kind: "image" | "video";
+  mode: "slide" | "background"; // en lugar de la letra, o detrás de ella
+  fit: "cover" | "contain"; // llenar la pantalla o mostrar completo
 };
 
 const SONGS_KEY = "lumen.songs.v1";
@@ -44,6 +58,11 @@ export const DEFAULT_LIVE: LiveState = {
   songTitle: "",
   animation: "fade",
   animSpeed: 0.6,
+  media: null,
+  videoPaused: false,
+  videoMuted: false,
+  videoLoop: true,
+  videoRestart: 0,
 };
 
 const SAMPLE: Song = {
