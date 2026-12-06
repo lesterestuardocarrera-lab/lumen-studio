@@ -1,6 +1,8 @@
 "use client";
 // Imagen o video personal, a pantalla completa (como diapositiva o fondo).
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sendStatus } from "@/lib/mediaStatus";
+import { SoundButton } from "./YouTubeLayer";
 import type { LiveState } from "@/lib/store";
 
 export default function MediaLayer({
@@ -14,6 +16,7 @@ export default function MediaLayer({
 }) {
   const media = state.media!;
   const ref = useRef<HTMLVideoElement>(null);
+  const [needsClick, setNeedsClick] = useState(false);
   const style: React.CSSProperties = {
     position: "absolute",
     inset: 0,
@@ -35,9 +38,10 @@ export default function MediaLayer({
     if (state.videoPaused) v.pause();
     else
       v.play().catch(() => {
-        // El navegador no deja reproducir con sonido sin un clic: sin sonido.
+        // El navegador no deja reproducir con sonido sin un clic: sin sonido y avisar.
         v.muted = true;
         v.play().catch(() => {});
+        if (sound && !state.videoMuted) setNeedsClick(true);
       });
   }, [sound, state.videoMuted, state.videoVolume, state.videoLoop, state.videoPaused, url]);
 
@@ -45,9 +49,47 @@ export default function MediaLayer({
     if (ref.current && state.videoRestart) ref.current.currentTime = 0;
   }, [state.videoRestart]);
 
+  useEffect(() => {
+    if (ref.current && state.videoSeek) ref.current.currentTime = state.videoSeek.t;
+  }, [state.videoSeek]);
+
+  // Enviar tiempo al operador (solo la salida con sonido).
+  useEffect(() => {
+    if (!sound || media.kind !== "video") return;
+    const t = setInterval(() => {
+      const v = ref.current;
+      if (v) sendStatus({ time: v.currentTime, duration: v.duration || 0, playing: !v.paused, needsClick });
+    }, 500);
+    return () => clearInterval(t);
+  }, [sound, media.kind, needsClick]);
+
+  // Un clic en el proyector activa el sonido.
+  useEffect(() => {
+    if (!needsClick) return;
+    const onClick = () => {
+      setNeedsClick(false);
+      const v = ref.current;
+      if (v) {
+        v.muted = false;
+        v.play().catch(() => {});
+      }
+    };
+    window.addEventListener("pointerdown", onClick);
+    window.addEventListener("keydown", onClick);
+    return () => {
+      window.removeEventListener("pointerdown", onClick);
+      window.removeEventListener("keydown", onClick);
+    };
+  }, [needsClick]);
+
   if (media.kind === "image") {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={media.name} style={style} />;
   }
-  return <video ref={ref} src={url} style={style} playsInline autoPlay muted={!sound} preload="auto" disablePictureInPicture disableRemotePlayback />;
+  return (
+    <>
+      <video ref={ref} src={url} style={style} playsInline autoPlay muted={!sound} preload="auto" disablePictureInPicture disableRemotePlayback />
+      {needsClick && media.mode === "slide" && <SoundButton />}
+    </>
+  );
 }

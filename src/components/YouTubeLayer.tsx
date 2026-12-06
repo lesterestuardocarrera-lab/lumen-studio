@@ -1,118 +1,205 @@
 "use client";
-// Video de YouTube con el reproductor oficial, controlado desde el operador.
+// Video de YouTube con la API oficial del reproductor, controlado desde el operador.
 import { useEffect, useRef, useState } from "react";
 import type { LiveState } from "@/lib/store";
-import { embedUrl } from "@/lib/youtube";
+import { sendStatus } from "@/lib/mediaStatus";
 
-const ORIGIN = "https://www.youtube-nocookie.com";
+type YTPlayer = {
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(s: number, allow: boolean): void;
+  mute(): void;
+  unMute(): void;
+  isMuted(): boolean;
+  setVolume(v: number): void;
+  getPlayerState(): number;
+  getCurrentTime(): number;
+  getDuration(): number;
+  destroy(): void;
+};
+declare global {
+  interface Window {
+    YT?: { Player: new (el: HTMLElement, o: unknown) => YTPlayer };
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let apiPromise: Promise<void> | null = null;
+function loadApi(): Promise<void> {
+  if (window.YT?.Player) return Promise.resolve();
+  apiPromise ??= new Promise((resolve) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      prev?.();
+      resolve();
+    };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  });
+  return apiPromise;
+}
 
 export default function YouTubeLayer({ state, sound }: { state: LiveState; sound: boolean }) {
   const media = state.media!;
-  const ref = useRef<HTMLIFrameElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const player = useRef<YTPlayer | null>(null);
+  const [ready, setReady] = useState(false);
   const [needsClick, setNeedsClick] = useState(false);
-  const playing = useRef(false);
-  const loopRef = useRef(state.videoLoop);
+  const latest = useRef(state);
   useEffect(() => {
-    loopRef.current = state.videoLoop;
-  }, [state.videoLoop]);
+    latest.current = state;
+  });
 
-  const cmd = (func: string, args: unknown[] = []) =>
-    ref.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), ORIGIN);
-
-  // Escuchar el estado del reproductor.
-  useEffect(() => {
-    const onMsg = (e: MessageEvent) => {
-      if (e.origin !== ORIGIN || typeof e.data !== "string") return;
-      try {
-        const d = JSON.parse(e.data);
-        const st = d.info?.playerState ?? (d.event === "onStateChange" ? d.info : undefined);
-        if (typeof st === "number") {
-          playing.current = st === 1;
-          // Terminó: si «Repetir» está activo, vuelve a empezar.
-          if (st === 0 && loopRef.current) {
-            cmd("seekTo", [media.start ?? 0, true]);
-            cmd("playVideo");
-          }
-        }
-      } catch {
-        /* ignorar */
-      }
-    };
-    window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const onLoad = () => {
-    ref.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), ORIGIN);
-    applyAudio();
-    // Si el navegador no dejó arrancar con sonido, arrancar sin sonido y avisar.
-    setTimeout(() => {
-      if (!playing.current && !state.videoPaused) {
-        cmd("mute");
-        cmd("playVideo");
-        if (sound && !state.videoMuted) setNeedsClick(true);
-      }
-    }, 2500);
-  };
+  const wantSound = () => sound && !latest.current.videoMuted;
 
   const applyAudio = () => {
-    if (!sound || state.videoMuted) cmd("mute");
-    else {
-      cmd("unMute");
-      cmd("setVolume", [state.videoVolume]);
-    }
+    const p = player.current;
+    if (!p) return;
+    if (wantSound()) {
+      p.unMute();
+      p.setVolume(latest.current.videoVolume ?? 100);
+    } else p.mute();
   };
 
-  useEffect(() => {
+  // Intenta reproducir; si el navegador bloquea el sonido, sigue sin sonido y avisa.
+  const play = () => {
+    const p = player.current;
+    if (!p) return;
     applyAudio();
+    p.playVideo();
+    setTimeout(() => {
+      const st = p.getPlayerState();
+      if (latest.current.videoPaused) return;
+      if (st !== 1 && st !== 3) {
+        p.mute();
+        p.playVideo();
+        if (wantSound()) setNeedsClick(true);
+      }
+    }, 1200);
+  };
+
+  // Crear el reproductor
+  useEffect(() => {
+    let alive = true;
+    loadApi().then(() => {
+      if (!alive || !host.current || !window.YT) return;
+      const el = document.createElement("div");
+      host.current.appendChild(el);
+      player.current = new window.YT.Player(el, {
+        host: "https://www.youtube-nocookie.com",
+        videoId: media.ytId,
+        width: "100%",
+        height: "100%",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          iv_load_policy: 3,
+          disablekb: 1,
+          fs: 0,
+          start: media.start ?? 0,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: () => {
+            if (!alive) return;
+            setReady(true);
+            applyAudio();
+            if (!latest.current.videoPaused) play();
+          },
+          onStateChange: (e: { data: number }) => {
+            if (e.data === 0 && latest.current.videoLoop) {
+              player.current?.seekTo(media.start ?? 0, true);
+              player.current?.playVideo();
+            }
+          },
+        },
+      });
+    });
+    return () => {
+      alive = false;
+      player.current?.destroy();
+      player.current = null;
+      setReady(false);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sound, state.videoMuted, state.videoVolume]);
+  }, [media.id]);
 
   useEffect(() => {
-    cmd(state.videoPaused ? "pauseVideo" : "playVideo");
-  }, [state.videoPaused]);
+    if (ready) applyAudio();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, sound, state.videoMuted, state.videoVolume]);
 
   useEffect(() => {
-    if (state.videoRestart) {
-      cmd("seekTo", [media.start ?? 0, true]);
-      cmd("playVideo");
-    }
+    if (!ready) return;
+    if (state.videoPaused) player.current?.pauseVideo();
+    else play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, state.videoPaused]);
+
+  useEffect(() => {
+    if (ready && state.videoRestart) player.current?.seekTo(media.start ?? 0, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.videoRestart]);
 
-  // Un clic en la ventana del proyector permite activar el sonido.
+  useEffect(() => {
+    if (ready && state.videoSeek) player.current?.seekTo(state.videoSeek.t, true);
+  }, [ready, state.videoSeek]);
+
+  // Enviar tiempo y estado al operador (solo la salida con sonido).
+  useEffect(() => {
+    if (!sound || !ready) return;
+    const t = setInterval(() => {
+      const p = player.current;
+      if (!p) return;
+      sendStatus({
+        time: p.getCurrentTime() || 0,
+        duration: p.getDuration() || 0,
+        playing: p.getPlayerState() === 1,
+        needsClick,
+      });
+    }, 500);
+    return () => clearInterval(t);
+  }, [sound, ready, needsClick]);
+
+  // Un clic en la ventana del proyector activa el sonido.
   useEffect(() => {
     if (!needsClick) return;
     const onClick = () => {
       setNeedsClick(false);
       applyAudio();
-      cmd("playVideo");
+      player.current?.playVideo();
     };
-    window.addEventListener("pointerdown", onClick, { once: true });
-    return () => window.removeEventListener("pointerdown", onClick);
+    window.addEventListener("pointerdown", onClick);
+    window.addEventListener("keydown", onClick);
+    return () => {
+      window.removeEventListener("pointerdown", onClick);
+      window.removeEventListener("keydown", onClick);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needsClick]);
 
   return (
     <>
-      <iframe
-        ref={ref}
-        key={media.id}
-        src={embedUrl(media.ytId!, media.start ?? 0)}
-        onLoad={onLoad}
-        allow="autoplay; encrypted-media"
-        className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-black"
+      <div
+        ref={host}
+        className="pointer-events-none absolute inset-0 bg-black [&>iframe]:h-full [&>iframe]:w-full"
         style={{ transform: "translateZ(0)" }}
-        title={media.name}
       />
-      {needsClick && (
-        <div className="absolute inset-x-0 top-6 flex justify-center">
-          <span className="rounded-full bg-black/80 px-4 py-2 text-sm text-white ring-1 ring-white/30">
-            🔇 Haz un clic aquí para activar el sonido del video
-          </span>
-        </div>
-      )}
+      {needsClick && <SoundButton />}
     </>
+  );
+}
+
+export function SoundButton() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <span className="cursor-pointer rounded-2xl bg-black/80 px-6 py-4 text-xl font-semibold text-white ring-2 ring-white/40">
+        🔊 Haz clic aquí para activar el sonido
+      </span>
+    </div>
   );
 }

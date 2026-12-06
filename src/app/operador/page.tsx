@@ -10,6 +10,7 @@ import BiblePanel from "@/components/BiblePanel";
 import SongEditor from "@/components/SongEditor";
 import ResourcesPanel from "@/components/ResourcesPanel";
 import YouTubePanel from "@/components/YouTubePanel";
+import { fmtTime, useMediaStatus } from "@/lib/mediaStatus";
 import { setLiveMediaFile, useLiveMediaUrl } from "@/lib/media";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
@@ -62,6 +63,9 @@ export default function Operador() {
   }, [live]);
   const getLive = useCallback(() => liveRef.current, []);
   const liveMediaUrl = useLiveMediaUrl(live.media?.id);
+  const mediaStatus = useMediaStatus(
+    !!live.media && live.media.kind !== "image",
+  );
   const [bgTab, setBgTab] = useState<
     "gradient" | "solid" | "personal" | "youtube"
   >("gradient");
@@ -663,7 +667,7 @@ export default function Operador() {
           </button>
         </div>
         <div
-          className={`${trayOpen ? "flex" : "hidden"} h-[150px] gap-3 px-3 pb-3`}
+          className={`${trayOpen ? "flex" : "hidden"} h-[170px] gap-3 px-3 pb-3`}
         >
           <div className={bgTab === "youtube" ? "hidden" : "min-w-0 flex-1"}>
             {bgTab === "gradient" && (
@@ -741,15 +745,16 @@ export default function Operador() {
                   update({
                     media,
                     blank: false,
-                    videoPaused: false,
+                    videoPaused: true,
                     videoRestart: 0,
+                    videoSeek: null,
                   });
                 }}
               />
             </div>
           )}
           {live.media && (
-            <div className="flex w-64 shrink-0 flex-col gap-2 rounded-lg bg-slate-900 p-2.5 ring-1 ring-slate-800">
+            <div className="flex w-72 shrink-0 flex-col gap-1.5 overflow-y-auto rounded-lg bg-slate-900 p-2.5 ring-1 ring-slate-800">
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate">
                   {live.media.kind === "youtube"
@@ -806,6 +811,36 @@ export default function Operador() {
                       🔁 Repetir
                     </button>
                   </div>
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums text-slate-400">
+                    <span>{fmtTime(mediaStatus?.time ?? 0)}</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={Math.max(1, mediaStatus?.duration ?? 0)}
+                      step={1}
+                      value={Math.min(
+                        mediaStatus?.time ?? 0,
+                        mediaStatus?.duration ?? 0,
+                      )}
+                      onChange={(e) =>
+                        update({
+                          videoSeek: {
+                            t: Number(e.target.value),
+                            n: Date.now(),
+                          },
+                        })
+                      }
+                      className="flex-1 accent-red-500"
+                      title="Adelantar o retroceder"
+                    />
+                    <span>{fmtTime(mediaStatus?.duration ?? 0)}</span>
+                  </div>
+                  {mediaStatus?.needsClick && (
+                    <p className="rounded bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
+                      🔇 El navegador bloqueó el sonido: haz un clic en la
+                      ventana del proyector para activarlo.
+                    </p>
+                  )}
                   <label className="flex items-center gap-2 text-xs text-slate-400">
                     Volumen
                     <input

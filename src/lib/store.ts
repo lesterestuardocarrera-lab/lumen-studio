@@ -35,6 +35,7 @@ export type LiveState = {
   videoLoop: boolean;
   videoRestart: number; // cambia para volver a empezar el video
   videoVolume: number; // 0 a 100
+  videoSeek: { t: number; n: number } | null; // ir a un segundo (n cambia en cada orden)
 };
 
 export type LiveMedia = {
@@ -67,6 +68,7 @@ export const DEFAULT_LIVE: LiveState = {
   videoLoop: true,
   videoRestart: 0,
   videoVolume: 100,
+  videoSeek: null,
 };
 
 const SAMPLE: Song = {
