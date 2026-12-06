@@ -238,8 +238,9 @@ export default function ResourcesPanel({
             </p>
             <p>
               Pulsa «Elegir carpeta» y escoge una carpeta de tu computadora (por
-              ejemplo «Documentos/Lumen»). Lumen la recordará. Los archivos no
-              se suben a internet: se leen directamente de tu computadora.
+              ejemplo «Documentos/Lumen»). Lumen la recordará. Un clic en un
+              archivo lo proyecta. Los archivos no se suben a internet: se leen
+              directamente de tu computadora.
             </p>
             {!supported && (
               <p className="mt-3 text-amber-300">
@@ -281,13 +282,14 @@ export default function ResourcesPanel({
             return (
               <button
                 key={it.path}
-                // Panel «Fondo»: un clic lo pone de fondo. Vista grande: un clic
-                // selecciona. En ambos, doble clic proyecta a pantalla completa.
+                // Un clic proyecta de inmediato: en el panel «Fondo» como fondo de
+                // la letra; en la vista grande, a pantalla completa.
+                // (Doble clic en el panel «Fondo»: pantalla completa.)
                 onClick={() => {
                   setSelected(it);
-                  if (compact) void project("background", it);
+                  void project(compact ? "background" : "slide", it);
                 }}
-                onDoubleClick={() => void project("slide", it)}
+                onDoubleClick={() => compact && void project("slide", it)}
                 className={`overflow-hidden rounded-lg text-left ring-2 ${
                   isLive
                     ? "ring-red-500"
