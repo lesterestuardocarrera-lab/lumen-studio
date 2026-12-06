@@ -1,12 +1,13 @@
 "use client";
 // Vista de operador: biblioteca de canciones, editor y control en vivo.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import SlideView from "@/components/SlideView";
 import ConnectionBadge from "@/components/ConnectionBadge";
 import OutputsDialog from "@/components/OutputsDialog";
 import BiblePanel from "@/components/BiblePanel";
+import FormatPanel from "@/components/FormatPanel";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
 import { ANIMATIONS, SPEEDS } from "@/lib/animations";
@@ -48,9 +49,35 @@ export default function Operador() {
 
   const song = songs.find((s) => s.id === selectedId) ?? null;
   const slides = useMemo(
-    () => (song ? splitLyrics(song.lyrics, song.linesPerSlide) : []),
+    () =>
+      song
+        ? splitLyrics(song.lyrics, song.linesPerSlide).map((sl) => ({ ...sl, style: song.style }))
+        : [],
     [song],
   );
+  const lyricsRef = useRef<HTMLTextAreaElement>(null);
+
+  // Envuelve el texto seleccionado con una marca (**, *, __).
+  const wrapSelection = (mark: string) => {
+    const ta = lyricsRef.current;
+    if (!ta || !song) return;
+    const { selectionStart: a, selectionEnd: b, value } = ta;
+    if (a === b) return;
+    const sel = value.slice(a, b);
+    // Si ya tiene la marca, se la quita.
+    const has = sel.startsWith(mark) && sel.endsWith(mark) && sel.length > mark.length * 2;
+    const replaced = has
+      ? sel.slice(mark.length, -mark.length)
+      : sel
+          .split("\n")
+          .map((l) => (l.trim() ? mark + l + mark : l))
+          .join("\n");
+    editSong({ lyrics: value.slice(0, a) + replaced + value.slice(b) });
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(a, a + replaced.length);
+    });
+  };
 
   const update = (patch: Partial<LiveState>) => {
     setLive((prev) => {
@@ -430,11 +457,13 @@ export default function Operador() {
                           ))}
                         </select>
                       </label>
+                      <div className="grid flex-1 gap-3 lg:grid-cols-[1fr_260px]">
                       <label className="flex min-h-[300px] flex-1 flex-col text-sm">
                         Letra (pega aquí; deja una línea en blanco entre
                         estrofas; puedes escribir «Coro», «Verso 1», etc. como
                         encabezado)
                         <textarea
+                          ref={lyricsRef}
                           value={song.lyrics}
                           onChange={(e) => editSong({ lyrics: e.target.value })}
                           placeholder={
@@ -443,6 +472,21 @@ export default function Operador() {
                           className="mt-1 flex-1 resize-none rounded-md bg-slate-900 p-3 font-mono text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
                         />
                       </label>
+                        <div className="space-y-3">
+                          <div>
+                            <div className="mb-1 text-xs text-slate-400">Vista previa</div>
+                            <SlideView
+                              state={{ ...live, slide: slides[0] ?? null, blank: false, hideText: false }}
+                              className="aspect-video w-full rounded-md ring-1 ring-slate-700"
+                            />
+                          </div>
+                          <FormatPanel
+                            style={song.style}
+                            onChange={(st) => editSong({ style: st })}
+                            onWrap={wrapSelection}
+                          />
+                        </div>
+                      </div>
                       <div className="flex justify-between">
                         <button
                           onClick={() => setTab("slides")}

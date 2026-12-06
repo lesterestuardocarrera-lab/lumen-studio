@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import type { Slide } from "./slides";
 import type { AnimationId } from "./animations";
+import type { TextStyle } from "./format";
 
 export type Song = {
   id: string;
@@ -13,6 +14,7 @@ export type Song = {
   lyrics: string;
   linesPerSlide: number;
   updatedAt: number;
+  style?: Partial<TextStyle>; // formato personalizado (opcional)
 };
 
 export type LiveState = {

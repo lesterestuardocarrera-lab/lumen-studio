@@ -2,6 +2,7 @@
 // Monitor de escenario: lo que ven los músicos / el predicador.
 import { useEffect, useState } from "react";
 import type { LiveState } from "@/lib/store";
+import { stripMarks } from "@/lib/format";
 
 function Clock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -45,14 +46,14 @@ export default function StageView({
         </span>
       </div>
       <div className="flex flex-[3] flex-col items-center justify-center text-center text-[7cqh] font-semibold leading-tight">
-        {cur ? cur.lines.map((l, i) => <p key={i}>{l}</p>) : <p className="text-slate-600">—</p>}
+        {cur ? cur.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>) : <p className="text-slate-600">—</p>}
       </div>
       <div className="flex-[1.4] border-t border-slate-700 pt-[1.5cqh]">
         <div className="text-[2.8cqh] uppercase tracking-wide text-amber-400">
           Siguiente{nxt?.label ? ` · ${nxt.label}` : ""}
         </div>
         <div className="text-[4.5cqh] leading-tight text-slate-300">
-          {nxt ? nxt.lines.map((l, i) => <p key={i}>{l}</p>) : <p className="text-slate-600">Fin</p>}
+          {nxt ? nxt.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>) : <p className="text-slate-600">Fin</p>}
         </div>
       </div>
     </div>

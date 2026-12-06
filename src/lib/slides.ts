@@ -1,9 +1,12 @@
 // Divide letras pegadas en diapositivas listas para proyectar.
 
+import type { TextStyle } from "./format";
+
 export type Slide = {
   label: string; // p. ej. "Verso 1", "Coro" (vacío si no hay)
   lines: string[];
   footer?: string; // p. ej. la cita bíblica «Juan 3:16 · RV1909»
+  style?: Partial<TextStyle>; // formato personalizado de la canción
 };
 
 // Reconoce encabezados como "Coro", "[Verso 2]", "Puente:", "CORO x2".

@@ -1,5 +1,6 @@
 import type { LiveState } from "@/lib/store";
 import { lineAnimation } from "@/lib/animations";
+import { renderMarks, stripMarks, textCss, withDefaults } from "@/lib/format";
 
 // Dibuja una diapositiva. El texto escala con el tamaño del contenedor,
 // así se ve igual en la miniatura, la vista previa y el proyector.
@@ -14,11 +15,12 @@ export default function SlideView({
 }) {
   const { slide, blank, hideText, background, fontScale } = state;
   const lines = slide?.lines ?? [];
-  const longest = Math.max(1, ...lines.map((l) => l.length));
+  const style = withDefaults(slide?.style);
+  const longest = Math.max(1, ...lines.map((l) => stripMarks(l).length)) * (style.uppercase ? 1.15 : 1);
   // Ajusta el tamaño según la línea más larga y la cantidad de líneas.
   // Límite por alto (cqh) y por ancho (cqw): sirve para 16:9, 4:3, 16:10…
-  const byHeight = Math.min(12, (slide?.footer ? 58 : 70) / Math.max(lines.length, 1)) * fontScale;
-  const byWidth = (146 / longest) * fontScale;
+  const byHeight = Math.min(12, (slide?.footer ? 58 : 70) / Math.max(lines.length, 1)) * fontScale * style.scale;
+  const byWidth = (146 / longest) * fontScale * style.scale;
   const fontSize = `min(${byHeight}cqh, ${byWidth}cqw)`;
 
   return (
@@ -30,7 +32,9 @@ export default function SlideView({
         <div
           // La clave cambia con cada diapositiva (o animación): así se repite.
           key={`${state.animation}|${lines.join("\n")}`}
-          className={`absolute inset-0 flex flex-col items-center justify-center px-[6cqw] ${slide?.footer ? "pb-[12cqh]" : ""} text-center font-semibold leading-tight text-white [text-shadow:0_0.4cqh_1.2cqh_rgba(0,0,0,.6)]`}>
+          className={`absolute inset-0 flex flex-col items-center justify-center px-[6cqw] ${slide?.footer ? "pb-[12cqh]" : ""} leading-tight`}
+          style={textCss(style)}
+        >
           {lines.map((l, i) => (
             <p
               key={i}
@@ -39,7 +43,7 @@ export default function SlideView({
                 ...(animate ? lineAnimation(state.animation, state.animSpeed, i) : {}),
               }}
             >
-              {l}
+              {renderMarks(l)}
             </p>
           ))}
         </div>
