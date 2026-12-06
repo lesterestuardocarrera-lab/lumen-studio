@@ -71,7 +71,7 @@ export default function ResourcesPanel({
 }: {
   liveMedia: LiveMedia | null;
   onLive: (media: LiveMedia | null) => void;
-  compact?: boolean; // versión pequeña para el panel derecho («Fondo»)
+  compact?: boolean; // versión en barra horizontal (barra de fondos de abajo)
 }) {
   const [folder, setFolder] = useState<Folder>(null);
   const [needsPermission, setNeedsPermission] = useState(false);
@@ -142,13 +142,15 @@ export default function ResourcesPanel({
   return (
     <div
       className={
-        compact ? "flex flex-col gap-2" : "flex min-h-0 flex-col md:col-span-2"
+        compact
+          ? "flex h-full min-w-0 gap-3"
+          : "flex min-h-0 flex-col md:col-span-2"
       }
     >
       <div
         className={
           compact
-            ? "flex flex-wrap items-center gap-1.5 text-xs"
+            ? "flex w-44 shrink-0 flex-col gap-1.5 text-xs"
             : "flex flex-wrap items-center gap-2 border-b border-slate-800 p-3"
         }
       >
@@ -171,7 +173,7 @@ export default function ResourcesPanel({
         />
         {folder && (
           <span
-            className={`truncate text-slate-300 ${compact ? "max-w-[110px]" : "text-sm"}`}
+            className={`truncate text-slate-300 ${compact ? "" : "text-sm"}`}
           >
             {compact ? folder.name : `Carpeta: ${folder.name}`}
           </span>
@@ -185,7 +187,7 @@ export default function ResourcesPanel({
           </button>
         )}
         <div
-          className={`ml-auto flex gap-1 rounded-md bg-slate-900 p-1 text-xs ${compact ? "w-full" : ""}`}
+          className={`flex gap-1 rounded-md bg-slate-900 p-1 text-xs ${compact ? "w-full" : "ml-auto"}`}
         >
           {(
             [
@@ -203,6 +205,17 @@ export default function ResourcesPanel({
             </button>
           ))}
         </div>
+        {compact && (
+          <select
+            value={fit}
+            onChange={(e) => setFit(e.target.value as LiveMedia["fit"])}
+            className="rounded-md bg-slate-900 px-1 py-1 ring-1 ring-slate-700"
+            title="Cómo se ajusta a la pantalla"
+          >
+            <option value="cover">Llenar la pantalla</option>
+            <option value="contain">Mostrar completo</option>
+          </select>
+        )}
         {folder && !compact && (
           <button
             onClick={async () => {
@@ -221,14 +234,15 @@ export default function ResourcesPanel({
       <div
         className={
           compact
-            ? "max-h-[320px] overflow-y-auto"
+            ? "min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
             : "min-h-0 flex-1 overflow-y-auto p-3"
         }
       >
         {!items && !needsPermission && compact && (
-          <p className="text-[11px] leading-snug text-slate-500">
+          <p className="max-w-md pt-2 text-xs leading-snug text-slate-500">
             Elige una carpeta de tu computadora con imágenes o videos. No se
-            suben a internet. Un clic: fondo de la letra · doble clic: pantalla completa.
+            suben a internet. Un clic: fondo de la letra · doble clic: pantalla
+            completa.
           </p>
         )}
         {!items && !needsPermission && !compact && (
@@ -272,7 +286,7 @@ export default function ResourcesPanel({
         <div
           className={
             compact
-              ? "grid grid-cols-2 gap-1.5"
+              ? "flex h-full gap-2 pb-1"
               : "grid grid-cols-2 gap-3 lg:grid-cols-4"
           }
         >
@@ -290,7 +304,12 @@ export default function ResourcesPanel({
                   void project(compact ? "background" : "slide", it);
                 }}
                 onDoubleClick={() => compact && void project("slide", it)}
-                className={`overflow-hidden rounded-lg text-left ring-2 ${
+                title={
+                  compact
+                    ? "Clic: fondo de la letra · doble clic: pantalla completa"
+                    : undefined
+                }
+                className={`overflow-hidden rounded-lg text-left ring-2 ${compact ? "w-40 shrink-0 self-start" : ""} ${
                   isLive
                     ? "ring-red-500"
                     : isSel
@@ -313,7 +332,7 @@ export default function ResourcesPanel({
         </div>
       </div>
 
-      {selected && (
+      {selected && !compact && (
         <div
           className={
             compact

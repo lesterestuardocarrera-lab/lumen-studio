@@ -64,6 +64,7 @@ export default function Operador() {
   const [bgTab, setBgTab] = useState<"gradient" | "solid" | "personal">(
     "gradient",
   );
+  const [trayOpen, setTrayOpen] = useState(true);
   // Elegir un fondo de color quita un recurso personal usado como fondo.
   const setBackground = (css: string) =>
     update({
@@ -569,150 +570,6 @@ export default function Operador() {
               Limpiar
             </button>
           </div>
-          {live.media && (
-            <div className="space-y-2 rounded-lg bg-slate-900 p-3 ring-1 ring-slate-800">
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate">
-                  {live.media.kind === "video" ? "🎬" : "🖼"} {live.media.name}
-                  <span className="ml-1 text-xs text-slate-500">
-                    (
-                    {live.media.mode === "slide"
-                      ? "pantalla completa"
-                      : "fondo"}
-                    )
-                  </span>
-                </span>
-                <button
-                  onClick={() => {
-                    update({ media: null });
-                    void setLiveMediaFile(null);
-                  }}
-                  className="shrink-0 rounded px-2 py-1 text-xs text-red-400 hover:bg-red-950"
-                >
-                  Quitar
-                </button>
-              </div>
-              {live.media.kind === "video" && (
-                <div className="grid grid-cols-4 gap-1.5 text-xs">
-                  <button
-                    onClick={() => update({ videoPaused: !live.videoPaused })}
-                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
-                  >
-                    {live.videoPaused ? "▶ Play" : "⏸ Pausa"}
-                  </button>
-                  <button
-                    onClick={() =>
-                      update({ videoRestart: Date.now(), videoPaused: false })
-                    }
-                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
-                  >
-                    ⏮ Inicio
-                  </button>
-                  <button
-                    onClick={() => update({ videoMuted: !live.videoMuted })}
-                    className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
-                  >
-                    {live.videoMuted ? "🔇 Mudo" : "🔊 Sonido"}
-                  </button>
-                  <button
-                    onClick={() => update({ videoLoop: !live.videoLoop })}
-                    className={`rounded-md py-1.5 ${live.videoLoop ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
-                  >
-                    🔁 Repetir
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          <div>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Fondo
-              </span>
-              <div className="flex gap-0.5 rounded-md bg-slate-900 p-0.5 text-[11px]">
-                {(
-                  [
-                    ["gradient", "Degradados"],
-                    ["solid", "Sólidos"],
-                    ["personal", "Recursos personales"],
-                  ] as const
-                ).map(([t, label]) => (
-                  <button
-                    key={t}
-                    onClick={() => setBgTab(t)}
-                    className={`rounded px-1.5 py-0.5 ${bgTab === t ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {bgTab === "gradient" && (
-              <div className="grid grid-cols-3 gap-2">
-                {BACKGROUNDS.map((b) => (
-                  <button
-                    key={b.name}
-                    onClick={() => setBackground(b.css)}
-                    title={b.name}
-                    className={`aspect-video rounded-md text-[10px] ring-2 ${
-                      live.background === b.css
-                        ? "ring-amber-400"
-                        : "ring-transparent"
-                    }`}
-                    style={{ background: b.css }}
-                  >
-                    {b.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            {bgTab === "solid" && (
-              <div className="space-y-2">
-                <div className="grid grid-cols-6 gap-1.5">
-                  {SOLIDS.map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => setBackground(c)}
-                      title={c}
-                      className={`aspect-square rounded-md ring-2 ${live.background === c ? "ring-amber-400" : "ring-slate-700"}`}
-                      style={{ background: c }}
-                    />
-                  ))}
-                </div>
-                <label className="flex items-center gap-2 text-xs text-slate-400">
-                  Otro color:
-                  <input
-                    type="color"
-                    value={
-                      /^#[0-9a-f]{6}$/i.test(live.background)
-                        ? live.background
-                        : "#1e293b"
-                    }
-                    onChange={(e) => setBackground(e.target.value)}
-                    className="h-8 w-14 cursor-pointer rounded bg-transparent"
-                  />
-                  <span className="font-mono">
-                    {/^#/.test(live.background) ? live.background : ""}
-                  </span>
-                </label>
-              </div>
-            )}
-            {/* Se mantiene montado (solo se oculta) para no releer la carpeta. */}
-            <div className={bgTab === "personal" ? "" : "hidden"}>
-              <ResourcesPanel
-                compact
-                liveMedia={live.media}
-                onLive={(media) =>
-                  update({
-                    media,
-                    blank: false,
-                    videoPaused: false,
-                    videoRestart: Date.now(),
-                  })
-                }
-              />
-            </div>
-          </div>
           <div>
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -767,6 +624,168 @@ export default function Operador() {
           </p>
         </aside>
       </div>
+
+      {/* Barra de fondos (abajo) */}
+      <section className="shrink-0 border-t border-slate-800 bg-slate-950">
+        <div className="flex items-center gap-3 px-3 py-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Fondos
+          </span>
+          <div className="flex gap-0.5 rounded-md bg-slate-900 p-0.5 text-xs">
+            {(
+              [
+                ["gradient", "Degradados"],
+                ["solid", "Sólidos"],
+                ["personal", "Recursos personales"],
+              ] as const
+            ).map(([t, label]) => (
+              <button
+                key={t}
+                onClick={() => {
+                  setBgTab(t);
+                  setTrayOpen(true);
+                }}
+                className={`rounded px-2.5 py-1 ${bgTab === t && trayOpen ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => setTrayOpen(!trayOpen)}
+            className="ml-auto rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            title={trayOpen ? "Ocultar barra" : "Mostrar barra"}
+          >
+            {trayOpen ? "▾ Ocultar" : "▴ Mostrar"}
+          </button>
+        </div>
+        <div
+          className={`${trayOpen ? "flex" : "hidden"} h-[150px] gap-3 px-3 pb-3`}
+        >
+          <div className="min-w-0 flex-1">
+            {bgTab === "gradient" && (
+              <div className="flex h-full gap-2 overflow-x-auto pb-1">
+                {BACKGROUNDS.map((b) => (
+                  <button
+                    key={b.name}
+                    onClick={() => setBackground(b.css)}
+                    title={b.name}
+                    className={`aspect-video w-40 shrink-0 self-start rounded-md text-xs ring-2 ${
+                      live.background === b.css
+                        ? "ring-amber-400"
+                        : "ring-transparent"
+                    }`}
+                    style={{ background: b.css }}
+                  >
+                    {b.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {bgTab === "solid" && (
+              <div className="flex h-full items-start gap-4">
+                <div className="grid grid-cols-6 gap-2">
+                  {SOLIDS.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setBackground(c)}
+                      title={c}
+                      className={`h-12 w-12 rounded-md ring-2 ${live.background === c ? "ring-amber-400" : "ring-slate-700"}`}
+                      style={{ background: c }}
+                    />
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-xs text-slate-400">
+                  Otro color:
+                  <input
+                    type="color"
+                    value={
+                      /^#[0-9a-f]{6}$/i.test(live.background)
+                        ? live.background
+                        : "#1e293b"
+                    }
+                    onChange={(e) => setBackground(e.target.value)}
+                    className="h-8 w-14 cursor-pointer rounded bg-transparent"
+                  />
+                  <span className="font-mono">
+                    {/^#/.test(live.background) ? live.background : ""}
+                  </span>
+                </label>
+              </div>
+            )}
+            {/* Se mantiene montado (solo se oculta) para no releer la carpeta. */}
+            <div className={bgTab === "personal" ? "h-full" : "hidden"}>
+              <ResourcesPanel
+                compact
+                liveMedia={live.media}
+                onLive={(media) =>
+                  update({
+                    media,
+                    blank: false,
+                    videoPaused: false,
+                    videoRestart: Date.now(),
+                  })
+                }
+              />
+            </div>
+          </div>
+          {live.media && (
+            <div className="flex w-64 shrink-0 flex-col gap-2 rounded-lg bg-slate-900 p-2.5 ring-1 ring-slate-800">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate">
+                  {live.media.kind === "video" ? "🎬" : "🖼"} {live.media.name}
+                  <span className="ml-1 text-xs text-slate-500">
+                    (
+                    {live.media.mode === "slide"
+                      ? "pantalla completa"
+                      : "fondo"}
+                    )
+                  </span>
+                </span>
+                <button
+                  onClick={() => {
+                    update({ media: null });
+                    void setLiveMediaFile(null);
+                  }}
+                  className="shrink-0 rounded px-2 py-1 text-xs text-red-400 hover:bg-red-950"
+                >
+                  Quitar
+                </button>
+              </div>
+              {live.media.kind === "video" && (
+                <div className="grid grid-cols-4 gap-1.5 text-xs">
+                  <button
+                    onClick={() => update({ videoPaused: !live.videoPaused })}
+                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                  >
+                    {live.videoPaused ? "▶ Play" : "⏸ Pausa"}
+                  </button>
+                  <button
+                    onClick={() =>
+                      update({ videoRestart: Date.now(), videoPaused: false })
+                    }
+                    className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                  >
+                    ⏮ Inicio
+                  </button>
+                  <button
+                    onClick={() => update({ videoMuted: !live.videoMuted })}
+                    className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                  >
+                    {live.videoMuted ? "🔇 Mudo" : "🔊 Sonido"}
+                  </button>
+                  <button
+                    onClick={() => update({ videoLoop: !live.videoLoop })}
+                    className={`rounded-md py-1.5 ${live.videoLoop ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                  >
+                    🔁 Repetir
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
