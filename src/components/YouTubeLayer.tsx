@@ -69,14 +69,18 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
     applyAudio();
     p.playVideo();
     setTimeout(() => {
+      if (!player.current || latest.current.videoPaused) return;
       const st = p.getPlayerState();
-      if (latest.current.videoPaused) return;
       if (st !== 1 && st !== 3) {
+        // El navegador no dejó reproducir con sonido: sigue en silencio y avisa.
         p.mute();
         p.playVideo();
         if (wantSound()) setNeedsClick(true);
+      } else if (wantSound() && p.isMuted()) {
+        // YouTube a veces arranca en silencio por su cuenta.
+        setNeedsClick(true);
       }
-    }, 1200);
+    }, 1500);
   };
 
   // Crear el reproductor
@@ -145,13 +149,16 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.videoRestart]);
 
+  // Solo cuando llega un salto nuevo (cada uno trae su número n).
+  const seekN = state.videoSeek?.n;
   useEffect(() => {
-    if (ready && state.videoSeek) player.current?.seekTo(state.videoSeek.t, true);
-  }, [ready, state.videoSeek]);
+    const s = latest.current.videoSeek;
+    if (ready && s && seekN) player.current?.seekTo(s.t, true);
+  }, [ready, seekN]);
 
-  // Enviar tiempo y estado al operador (solo la salida con sonido).
+  // Enviar tiempo y estado al operador.
   useEffect(() => {
-    if (!sound || !ready) return;
+    if (!ready) return;
     const t = setInterval(() => {
       const p = player.current;
       if (!p) return;
@@ -160,6 +167,8 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
         duration: p.getDuration() || 0,
         playing: p.getPlayerState() === 1,
         needsClick,
+        sound,
+        muted: p.isMuted(),
       });
     }, 500);
     return () => clearInterval(t);
@@ -169,9 +178,14 @@ export default function YouTubeLayer({ state, sound }: { state: LiveState; sound
   useEffect(() => {
     if (!needsClick) return;
     const onClick = () => {
-      setNeedsClick(false);
+      const p = player.current;
+      if (!p) return;
       applyAudio();
-      player.current?.playVideo();
+      if (!latest.current.videoPaused) p.playVideo();
+      setTimeout(() => {
+        // Si YouTube sigue en silencio, el botón se queda para otro clic.
+        if (!wantSound() || !p.isMuted()) setNeedsClick(false);
+      }, 600);
     };
     window.addEventListener("pointerdown", onClick);
     window.addEventListener("keydown", onClick);

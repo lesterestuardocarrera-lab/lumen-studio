@@ -8,6 +8,8 @@ export type MediaStatus = {
   duration: number;
   playing: boolean;
   needsClick: boolean; // el navegador bloqueó el sonido hasta un clic en el proyector
+  sound?: boolean; // esta salida es la que lleva el sonido
+  muted?: boolean;
 };
 
 const CHANNEL = "lumen-media-status";
@@ -28,7 +30,14 @@ export function useMediaStatus(active: boolean): MediaStatus | null {
       return;
     }
     const c = new BroadcastChannel(CHANNEL);
-    c.onmessage = (e) => setSt(e.data as MediaStatus);
+    let lastSound = 0;
+    c.onmessage = (e) => {
+      const s = e.data as MediaStatus;
+      // Si hay varias salidas, manda la que lleva el sonido.
+      if (s.sound) lastSound = Date.now();
+      else if (Date.now() - lastSound < 2000) return;
+      setSt(s);
+    };
     return () => c.close();
   }, [active]);
   return st;

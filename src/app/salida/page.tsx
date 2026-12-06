@@ -24,7 +24,9 @@ export default function Salida() {
       const c = getOutput(id);
       setCfg(c);
       // Solo la primera salida de congregación reproduce el sonido de los videos.
-      setSound(loadOutputs().find((o) => o.enabled && o.type === "audience")?.id === c.id);
+      // Si no hay ninguna activa en la lista, suena esta (si es de congregación).
+      const first = loadOutputs().find((o) => o.enabled !== false && o.type === "audience");
+      setSound(c.type !== "stage" && (!first || first.id === c.id));
       document.title = `Lumen · ${c.name}`;
     };
     load();

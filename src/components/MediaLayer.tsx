@@ -49,16 +49,20 @@ export default function MediaLayer({
     if (ref.current && state.videoRestart) ref.current.currentTime = 0;
   }, [state.videoRestart]);
 
+  // Solo cuando llega un salto nuevo (cada uno trae su número n).
+  const seekN = state.videoSeek?.n;
+  const seekT = state.videoSeek?.t;
   useEffect(() => {
-    if (ref.current && state.videoSeek) ref.current.currentTime = state.videoSeek.t;
-  }, [state.videoSeek]);
+    if (ref.current && seekN && seekT != null) ref.current.currentTime = seekT;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seekN]);
 
-  // Enviar tiempo al operador (solo la salida con sonido).
+  // Enviar tiempo al operador.
   useEffect(() => {
-    if (!sound || media.kind !== "video") return;
+    if (media.kind !== "video") return;
     const t = setInterval(() => {
       const v = ref.current;
-      if (v) sendStatus({ time: v.currentTime, duration: v.duration || 0, playing: !v.paused, needsClick });
+      if (v) sendStatus({ time: v.currentTime, duration: v.duration || 0, playing: !v.paused, needsClick, sound, muted: v.muted });
     }, 500);
     return () => clearInterval(t);
   }, [sound, media.kind, needsClick]);

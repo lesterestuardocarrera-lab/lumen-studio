@@ -66,6 +66,12 @@ export default function Operador() {
   const mediaStatus = useMediaStatus(
     !!live.media && live.media.kind !== "image",
   );
+  const [seekDrag, setSeekDrag] = useState<number | null>(null);
+  const commitSeek = () => {
+    if (seekDrag == null) return;
+    update({ videoSeek: { t: seekDrag, n: (live.videoSeek?.n ?? 0) + 1 } });
+    setSeekDrag(null);
+  };
   const [bgTab, setBgTab] = useState<
     "gradient" | "solid" | "personal" | "youtube"
   >("gradient");
@@ -812,29 +818,41 @@ export default function Operador() {
                     </button>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] tabular-nums text-slate-400">
-                    <span>{fmtTime(mediaStatus?.time ?? 0)}</span>
+                    <span>{fmtTime(seekDrag ?? mediaStatus?.time ?? 0)}</span>
                     <input
                       type="range"
                       min={0}
-                      max={Math.max(1, mediaStatus?.duration ?? 0)}
+                      max={Math.max(1, Math.floor(mediaStatus?.duration ?? 0))}
                       step={1}
-                      value={Math.min(
-                        mediaStatus?.time ?? 0,
-                        mediaStatus?.duration ?? 0,
+                      disabled={!mediaStatus?.duration}
+                      value={Math.floor(
+                        seekDrag ??
+                          Math.min(mediaStatus?.time ?? 0, mediaStatus?.duration ?? 0),
                       )}
-                      onChange={(e) =>
-                        update({
-                          videoSeek: {
-                            t: Number(e.target.value),
-                            n: Date.now(),
-                          },
-                        })
-                      }
-                      className="flex-1 accent-red-500"
+                      // Mientras arrastras solo se mueve aquí; al soltar, salta el video.
+                      onChange={(e) => setSeekDrag(Number(e.target.value))}
+                      onPointerUp={commitSeek}
+                      onKeyUp={commitSeek}
+                      onTouchEnd={commitSeek}
+                      onBlur={() => setSeekDrag(null)}
+                      className="flex-1 accent-red-500 disabled:opacity-40"
                       title="Adelantar o retroceder"
                     />
                     <span>{fmtTime(mediaStatus?.duration ?? 0)}</span>
                   </div>
+                  {!mediaStatus && (
+                    <p className="rounded bg-slate-800 px-2 py-1 text-[11px] leading-snug text-slate-300">
+                      Esperando respuesta del proyector… Si no cambia, cierra la
+                      ventana del proyector y vuelve a abrirla.
+                    </p>
+                  )}
+                  {mediaStatus && !mediaStatus.sound && (
+                    <p className="rounded bg-slate-800 px-2 py-1 text-[11px] leading-snug text-slate-300">
+                      Esta salida no tiene el sonido asignado. Revisa
+                      «Configurar salidas»: suena la primera salida de
+                      congregación activa.
+                    </p>
+                  )}
                   {mediaStatus?.needsClick && (
                     <p className="rounded bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
                       🔇 El navegador bloqueó el sonido: haz un clic en la
