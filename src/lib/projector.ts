@@ -71,7 +71,10 @@ export async function detectScreens(): Promise<DetectResult> {
   }
 }
 
-const windows = new Map<string, Window>();
+// Las ventanas del proyector se abren con "noopener": así el navegador las
+// corre en un proceso aparte y el trabajo del operador no les quita fluidez.
+// Como no tenemos acceso directo a ellas, nos comunicamos por un canal.
+const CONTROL = "lumen-control";
 
 export type OpenResult = {
   opened: string[]; // nombres de salidas abiertas
@@ -79,6 +82,34 @@ export type OpenResult = {
   missing: string[]; // pantallas asignadas que no están conectadas
   detect: DetectResult | null;
 };
+
+function closeOutput(id: string | null) {
+  const ch = new BroadcastChannel(CONTROL);
+  ch.postMessage({ type: "close", id });
+  ch.close();
+}
+
+/** Espera a que las ventanas avisen que abrieron (máx. `ms`). */
+function waitReady(ids: string[], ms: number): Promise<Set<string>> {
+  return new Promise((resolve) => {
+    const ready = new Set<string>();
+    const ch = new BroadcastChannel(CONTROL);
+    const done = () => {
+      ch.close();
+      resolve(ready);
+    };
+    const timer = setTimeout(done, ms);
+    ch.onmessage = (e) => {
+      if (e.data?.type === "ready" && ids.includes(e.data.id)) {
+        ready.add(e.data.id);
+        if (ready.size === ids.length) {
+          clearTimeout(timer);
+          done();
+        }
+      }
+    };
+  });
+}
 
 /** Abre (o reabre) las salidas activas, cada una en su pantalla. */
 export async function openOutputs(outputs: OutputConfig[]): Promise<OpenResult> {
@@ -88,9 +119,13 @@ export async function openOutputs(outputs: OutputConfig[]): Promise<OpenResult> 
   const screens = detect?.ok ? detect.screens : [];
   const result: OpenResult = { opened: [], blocked: [], missing: [], detect };
 
+  const ready = waitReady(
+    active.map((o) => o.id),
+    4000,
+  );
+
   active.forEach((o, i) => {
-    const prev = windows.get(o.id);
-    if (prev && !prev.closed) prev.close();
+    closeOutput(o.id); // cierra la ventana anterior de esta salida, si existe
 
     let screen = o.screenKey ? screens.find((s) => s.key === o.screenKey) : undefined;
     if (o.screenKey && !screen) result.missing.push(o.name);
@@ -100,38 +135,39 @@ export async function openOutputs(outputs: OutputConfig[]): Promise<OpenResult> 
     }
 
     const url = `/salida?o=${encodeURIComponent(o.id)}`;
-    const features = screen
-      ? [
-          "popup",
-          "fullscreen",
-          `left=${screen.availLeft}`,
-          `top=${screen.availTop}`,
-          `width=${screen.width}`,
-          `height=${screen.height}`,
-        ].join(",")
-      : `popup,width=960,height=540,left=${80 + i * 40},top=${80 + i * 40}`;
+    const features = [
+      "popup",
+      "noopener",
+      ...(screen
+        ? [
+            "fullscreen",
+            `left=${screen.availLeft}`,
+            `top=${screen.availTop}`,
+            `width=${screen.width}`,
+            `height=${screen.height}`,
+          ]
+        : ["width=960", "height=540", `left=${80 + i * 40}`, `top=${80 + i * 40}`]),
+    ].join(",");
 
-    const w = window.open(url, `lumen-salida-${o.id}`, features);
-    if (!w) {
-      result.blocked.push(o.name);
-      return;
-    }
-    windows.set(o.id, w);
-    result.opened.push(o.name);
-    if (screen) {
-      setTimeout(() => {
-        try {
-          if (!w.document.fullscreenElement) w.document.documentElement.requestFullscreen?.().catch(() => {});
-        } catch {
-          /* ignorar */
-        }
-      }, 700);
-    }
+    window.open(url, "_blank", features);
   });
+
+  const ok = await ready;
+  for (const o of active) (ok.has(o.id) ? result.opened : result.blocked).push(o.name);
   return result;
 }
 
 export function closeOutputs() {
-  windows.forEach((w) => !w.closed && w.close());
-  windows.clear();
+  closeOutput(null);
+}
+
+/** Para la ventana de salida: avisa que abrió y se cierra cuando se lo piden. */
+export function connectOutput(id: string | null) {
+  if (typeof window === "undefined") return () => {};
+  const ch = new BroadcastChannel(CONTROL);
+  ch.onmessage = (e) => {
+    if (e.data?.type === "close" && (e.data.id === null || e.data.id === id)) window.close();
+  };
+  ch.postMessage({ type: "ready", id });
+  return () => ch.close();
 }

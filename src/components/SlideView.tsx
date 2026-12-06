@@ -43,7 +43,8 @@ export default function SlideView({
           // La clave cambia con cada diapositiva (o animación): así se repite.
           key={`${state.animation}|${lines.join("\n")}`}
           className={`absolute inset-0 flex flex-col items-center justify-center px-[6cqw] ${slide?.footer ? "pb-[12cqh]" : ""} leading-tight`}
-          style={textCss(style)}
+          // Con video detrás, la letra va en su propia capa (más fluido).
+          style={showMedia ? { ...textCss(style), transform: "translateZ(0)", willChange: "transform" } : textCss(style)}
         >
           {lines.map((l, i) => (
             <p

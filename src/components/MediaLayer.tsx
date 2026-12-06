@@ -21,6 +21,9 @@ export default function MediaLayer({
     height: "100%",
     objectFit: media.fit,
     background: "#000",
+    // Capa propia en la GPU: el video no obliga a redibujar la letra.
+    transform: "translateZ(0)",
+    willChange: "transform",
   };
 
   useEffect(() => {
@@ -45,5 +48,5 @@ export default function MediaLayer({
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt={media.name} style={style} />;
   }
-  return <video ref={ref} src={url} style={style} playsInline autoPlay muted={!sound} />;
+  return <video ref={ref} src={url} style={style} playsInline autoPlay muted={!sound} preload="auto" disablePictureInPicture disableRemotePlayback />;
 }

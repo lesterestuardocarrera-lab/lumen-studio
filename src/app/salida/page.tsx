@@ -7,6 +7,7 @@ import SlideView from "@/components/SlideView";
 import StageView from "@/components/StageView";
 import { useLiveState } from "@/lib/store";
 import { useLiveMediaUrl } from "@/lib/media";
+import { connectOutput } from "@/lib/projector";
 import { DEFAULT_OUTPUTS, getOutput, loadOutputs, parseResolution, type OutputConfig } from "@/lib/outputs";
 
 export default function Salida() {
@@ -18,6 +19,7 @@ export default function Salida() {
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("o");
+    const disconnect = connectOutput(id);
     const load = () => {
       const c = getOutput(id);
       setCfg(c);
@@ -36,6 +38,7 @@ export default function Salida() {
     document.addEventListener("fullscreenchange", update);
     document.documentElement.requestFullscreen?.().catch(() => {});
     return () => {
+      disconnect();
       window.removeEventListener("storage", onStorage);
       document.removeEventListener("fullscreenchange", update);
     };
