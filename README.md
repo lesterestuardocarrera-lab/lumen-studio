@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lumen Studio
 
-## Getting Started
+Plataforma para iglesias. Primer módulo: **proyección de letras de alabanza**.
 
-First, run the development server:
+## Qué hace esta primera versión
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Página de inicio** (`/`): presentación de Lumen Studio.
+- **Vista de operador** (`/operador`): biblioteca de canciones, editor de letra
+  (pegas la letra y se divide sola en diapositivas), vista "En vivo", pantalla
+  negra, fondos y tamaño de letra. Atajos: ← → o espacio para avanzar, **B**
+  pantalla negra, **Esc** limpiar.
+- **Ventana de salida** (`/salida`): se abre con «Abrir proyector»; arrástrala
+  al proyector y haz doble clic para pantalla completa.
+- Las canciones se guardan **en el navegador** (funciona sin internet).
+  La nube (cuentas, sincronización) vendrá después con Supabase.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cómo verlo en tu computadora
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Instala **Node.js** (versión 20 o más nueva) desde https://nodejs.org
+2. Descomprime esta carpeta, abre una terminal dentro de ella y escribe:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```
+   npm install
+   npm run dev
+   ```
 
-## Learn More
+3. Abre http://localhost:3000 en Chrome o Edge.
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/app/page.tsx` — página de inicio
+- `src/app/operador/page.tsx` — vista de operador
+- `src/app/salida/page.tsx` — ventana del proyector
+- `src/lib/slides.ts` — lógica que divide la letra en diapositivas
+- `src/lib/store.ts` — guardado local y comunicación operador ↔ proyector
+- `src/components/SlideView.tsx` — dibuja una diapositiva
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Próximos pasos
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Subir el código a GitHub y publicarlo gratis en Vercel.
+2. Modo sin conexión completo (PWA instalable).
+3. Cuentas de iglesia y sincronización en la nube (Supabase).
+4. Fondos de imagen/video, Biblia, orden del servicio.

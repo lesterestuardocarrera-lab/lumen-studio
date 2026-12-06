@@ -1,0 +1,117 @@
+"use client";
+// Almacenamiento local (en el navegador). Funciona sin internet.
+// Más adelante se sincronizará con la nube (Supabase).
+
+import { useEffect, useState } from "react";
+import type { Slide } from "./slides";
+
+export type Song = {
+  id: string;
+  title: string;
+  author: string;
+  lyrics: string;
+  linesPerSlide: number;
+  updatedAt: number;
+};
+
+export type LiveState = {
+  slide: Slide | null;
+  blank: boolean; // pantalla negra
+  hideText: boolean; // solo fondo
+  background: string; // color o degradado CSS
+  fontScale: number;
+};
+
+const SONGS_KEY = "lumen.songs.v1";
+const LIVE_KEY = "lumen.live.v1";
+const CHANNEL = "lumen-live";
+
+export const DEFAULT_LIVE: LiveState = {
+  slide: null,
+  blank: false,
+  hideText: false,
+  background: "linear-gradient(135deg,#0f172a,#1e1b4b)",
+  fontScale: 1,
+};
+
+const SAMPLE: Song = {
+  id: "ejemplo-sublime-gracia",
+  title: "Sublime gracia",
+  author: "John Newton (dominio público)",
+  linesPerSlide: 2,
+  updatedAt: 0,
+  lyrics: `Verso 1
+Sublime gracia del Señor
+que a mí, pecador, salvó
+fui ciego mas hoy miro yo
+perdido y Él me halló
+
+Verso 2
+Su gracia me enseñó a temer
+mis dudas ahuyentó
+¡oh, cuán precioso fue a mi ser
+cuando Él me transformó!
+
+Verso 3
+En los peligros o aflicción
+que yo he tenido aquí
+su gracia siempre me libró
+y me guiará feliz`,
+};
+
+export function loadSongs(): Song[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(SONGS_KEY);
+    if (!raw) return [SAMPLE];
+    return JSON.parse(raw) as Song[];
+  } catch {
+    return [SAMPLE];
+  }
+}
+
+export function saveSongs(songs: Song[]) {
+  localStorage.setItem(SONGS_KEY, JSON.stringify(songs));
+}
+
+export function newId() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+// --- Estado "en vivo" compartido entre la vista de operador y la salida ---
+
+export function publishLive(state: LiveState) {
+  localStorage.setItem(LIVE_KEY, JSON.stringify(state));
+  const ch = new BroadcastChannel(CHANNEL);
+  ch.postMessage(state);
+  ch.close();
+}
+
+function readLive(): LiveState {
+  try {
+    const raw = localStorage.getItem(LIVE_KEY);
+    return raw ? { ...DEFAULT_LIVE, ...JSON.parse(raw) } : DEFAULT_LIVE;
+  } catch {
+    return DEFAULT_LIVE;
+  }
+}
+
+/** Escucha los cambios en vivo (para la ventana del proyector). */
+export function useLiveState(): LiveState {
+  const [state, setState] = useState<LiveState>(DEFAULT_LIVE);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(readLive());
+    const ch = new BroadcastChannel(CHANNEL);
+    ch.onmessage = (e) => setState(e.data as LiveState);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === LIVE_KEY) setState(readLive());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      ch.close();
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+  return state;
+}
