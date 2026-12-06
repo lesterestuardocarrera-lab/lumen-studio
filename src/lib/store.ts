@@ -114,7 +114,16 @@ export function useLiveState(): LiveState {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(readLive());
     const ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (e) => setState(e.data as LiveState);
+    ch.onmessage = (e) => {
+      if (e.data && e.data.type === "hello") return;
+      setState({ ...DEFAULT_LIVE, ...(e.data as LiveState) });
+    };
+    // Pide al operador el estado actual (por si esta ventana se abrió después).
+    ch.postMessage({ type: "hello" });
+    // Al volver a la ventana, vuelve a leer el estado guardado.
+    const onFocus = () => setState(readLive());
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
     const onStorage = (e: StorageEvent) => {
       if (e.key === LIVE_KEY) setState(readLive());
     };
@@ -122,7 +131,20 @@ export function useLiveState(): LiveState {
     return () => {
       ch.close();
       window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
     };
   }, []);
   return state;
+}
+
+/** Para el operador: responde a las ventanas de salida que piden el estado. */
+export function useAnswerOutputs(getState: () => LiveState) {
+  useEffect(() => {
+    const ch = new BroadcastChannel(CHANNEL);
+    ch.onmessage = (e) => {
+      if (e.data && e.data.type === "hello") ch.postMessage(getState());
+    };
+    return () => ch.close();
+  }, [getState]);
 }

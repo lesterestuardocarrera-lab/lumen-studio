@@ -17,6 +17,7 @@ import {
   loadSongs,
   newId,
   publishLive,
+  useAnswerOutputs,
   saveSongs,
   type LiveState,
   type Song,
@@ -37,6 +38,12 @@ export default function Operador() {
   const [tab, setTab] = useState<"slides" | "edit">("slides");
   const [query, setQuery] = useState("");
   const [live, setLive] = useState<LiveState>(DEFAULT_LIVE);
+  const liveRef = useRef(live);
+  useEffect(() => {
+    liveRef.current = live;
+  }, [live]);
+  const getLive = useCallback(() => liveRef.current, []);
+  useAnswerOutputs(getLive);
   const [liveIndex, setLiveIndex] = useState<number | null>(null);
 
   // Cargar canciones guardadas en este navegador.
@@ -554,7 +561,7 @@ export default function Operador() {
               {BACKGROUNDS.map((b) => (
                 <button
                   key={b.name}
-                  onClick={() => update({ background: b.css })}
+                  onClick={() => update({ background: b.css, blank: false })}
                   title={b.name}
                   className={`aspect-video rounded-md text-[10px] ring-2 ${
                     live.background === b.css
