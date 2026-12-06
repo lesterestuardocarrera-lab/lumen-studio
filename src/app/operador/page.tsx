@@ -6,6 +6,7 @@ import Link from "next/link";
 import SlideView from "@/components/SlideView";
 import ConnectionBadge from "@/components/ConnectionBadge";
 import OutputsDialog from "@/components/OutputsDialog";
+import BiblePanel from "@/components/BiblePanel";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
 import { ANIMATIONS, SPEEDS } from "@/lib/animations";
@@ -59,22 +60,40 @@ export default function Operador() {
     });
   };
 
-  const goLive = useCallback(
-    (slide: Slide | null, index: number | null) => {
-      setLiveIndex(index);
+  // Lo que está en vivo ahora: una canción o un capítulo de la Biblia.
+  const [liveDeck, setLiveDeck] = useState<{
+    slides: Slide[];
+    title: string;
+    key: string;
+  } | null>(null);
+  const [mode, setMode] = useState<"songs" | "bible">("songs");
+
+  const goLiveDeck = useCallback(
+    (deck: Slide[], index: number | null, title: string, key: string) => {
+      const slide = index !== null ? (deck[index] ?? null) : null;
+      setLiveIndex(slide ? index : null);
+      setLiveDeck(slide ? { slides: deck, title, key } : null);
       setLive((prev) => {
         const next = {
           ...prev,
           slide,
           blank: false,
-          next: index !== null ? (slides[index + 1] ?? null) : null,
-          songTitle: slide ? (song?.title ?? "") : "",
+          next: slide && index !== null ? (deck[index + 1] ?? null) : null,
+          songTitle: slide ? title : "",
         };
         publishLive(next);
         return next;
       });
     },
-    [slides, song],
+    [],
+  );
+
+  const goLive = useCallback(
+    (slide: Slide | null, index: number | null) => {
+      if (!slide || index === null) goLiveDeck([], null, "", "");
+      else goLiveDeck(slides, index, song?.title ?? "", song?.id ?? "");
+    },
+    [goLiveDeck, slides, song],
   );
 
   const persist = (next: Song[]) => {
@@ -85,7 +104,9 @@ export default function Operador() {
   const editSong = (patch: Partial<Song>) => {
     if (!song) return;
     persist(
-      songs.map((s) => (s.id === song.id ? { ...s, ...patch, updatedAt: Date.now() } : s)),
+      songs.map((s) =>
+        s.id === song.id ? { ...s, ...patch, updatedAt: Date.now() } : s,
+      ),
     );
   };
 
@@ -115,15 +136,33 @@ export default function Operador() {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") return;
-      if (!slides.length) return;
-      if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(e.key)) {
+      // Navega lo que está en vivo; si no hay nada, la canción abierta.
+      const deck =
+        liveDeck ??
+        (mode === "songs" && song
+          ? { slides, title: song.title, key: song.id }
+          : null);
+      const isNav = [
+        "ArrowRight",
+        "ArrowDown",
+        " ",
+        "PageDown",
+        "ArrowLeft",
+        "ArrowUp",
+        "PageUp",
+      ].includes(e.key);
+      if (isNav && deck && deck.slides.length) {
         e.preventDefault();
-        const i = liveIndex === null ? 0 : Math.min(liveIndex + 1, slides.length - 1);
-        goLive(slides[i], i);
-      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
-        e.preventDefault();
-        const i = liveIndex === null ? 0 : Math.max(liveIndex - 1, 0);
-        goLive(slides[i], i);
+        const fwd = ["ArrowRight", "ArrowDown", " ", "PageDown"].includes(
+          e.key,
+        );
+        const i =
+          liveIndex === null || !liveDeck
+            ? 0
+            : fwd
+              ? Math.min(liveIndex + 1, deck.slides.length - 1)
+              : Math.max(liveIndex - 1, 0);
+        goLiveDeck(deck.slides, i, deck.title, deck.key);
       } else if (e.key.toLowerCase() === "b") {
         update({ blank: !live.blank });
       } else if (e.key === "Escape") {
@@ -147,7 +186,9 @@ export default function Operador() {
     const parts: string[] = [];
     if (r.opened.length) parts.push(`Proyectando: ${r.opened.join(", ")}.`);
     if (r.missing.length)
-      parts.push(`No encontré la pantalla de ${r.missing.join(", ")}; se abrió como ventana flotante.`);
+      parts.push(
+        `No encontré la pantalla de ${r.missing.join(", ")}; se abrió como ventana flotante.`,
+      );
     if (r.blocked.length)
       parts.push(
         `El navegador bloqueó ${r.blocked.join(", ")}. Permite las ventanas emergentes para este sitio y vuelve a pulsar «Proyectar».`,
@@ -159,7 +200,9 @@ export default function Operador() {
           : "Para proyectar directo en el proyector usa Chrome o Edge.",
       );
     else if (r.detect?.ok && r.detect.screens.length === 1)
-      parts.push("Solo veo una pantalla: conecta el proyector en modo «Extender».");
+      parts.push(
+        "Solo veo una pantalla: conecta el proyector en modo «Extender».",
+      );
     setNotice(parts.join(" ") || null);
   };
 
@@ -173,6 +216,22 @@ export default function Operador() {
         <Link href="/" className="font-bold tracking-tight">
           <span className="text-amber-400">✦</span> Lumen Studio
         </Link>
+        <nav className="ml-6 mr-auto flex gap-1 rounded-lg bg-slate-900 p-1 text-sm">
+          {(
+            [
+              ["songs", "♪ Canciones"],
+              ["bible", "📖 Biblia"],
+            ] as const
+          ).map(([m, label]) => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`rounded-md px-3 py-1 ${mode === m ? "bg-slate-700 font-semibold" : "text-slate-400 hover:text-white"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
         <div className="flex items-center gap-2 text-sm">
           <ConnectionBadge />
           <span className="hidden text-slate-400 md:inline">
@@ -203,172 +262,225 @@ export default function Operador() {
       </header>
 
       {showOutputs && (
-        <OutputsDialog outputs={outputs} onChange={setOutputs} onClose={() => setShowOutputs(false)} />
+        <OutputsDialog
+          outputs={outputs}
+          onChange={setOutputs}
+          onClose={() => setShowOutputs(false)}
+        />
       )}
 
       {notice && (
         <div className="flex items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
           <span>{notice}</span>
-          <button onClick={() => setNotice(null)} className="text-amber-300 hover:text-white">
+          <button
+            onClick={() => setNotice(null)}
+            className="text-amber-300 hover:text-white"
+          >
             ✕
           </button>
         </div>
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[240px_1fr_340px]">
-        {/* Biblioteca */}
-        <aside className="flex min-h-0 flex-col border-r border-slate-800">
-          <div className="space-y-2 p-3">
-            <button
-              onClick={addSong}
-              className="w-full rounded-md border border-slate-700 py-1.5 text-sm hover:bg-slate-800"
-            >
-              + Nueva canción
-            </button>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar…"
-              className="w-full rounded-md bg-slate-900 px-2 py-1.5 text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
-            />
-          </div>
-          <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-            {filtered.map((s) => (
-              <li key={s.id}>
+        {mode === "bible" ? (
+          <BiblePanel
+            onGoLive={goLiveDeck}
+            liveKey={liveDeck?.key ?? null}
+            liveIndex={liveIndex}
+          />
+        ) : (
+          <>
+            {/* Biblioteca */}
+            <aside className="flex min-h-0 flex-col border-r border-slate-800">
+              <div className="space-y-2 p-3">
                 <button
-                  onClick={() => setSelectedId(s.id)}
-                  className={`w-full rounded-md px-2 py-2 text-left text-sm ${
-                    s.id === selectedId ? "bg-slate-800" : "hover:bg-slate-900"
-                  }`}
+                  onClick={addSong}
+                  className="w-full rounded-md border border-slate-700 py-1.5 text-sm hover:bg-slate-800"
                 >
-                  <div className="truncate font-medium">{s.title || "Sin título"}</div>
-                  <div className="truncate text-xs text-slate-400">{s.author}</div>
+                  + Nueva canción
                 </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        {/* Centro: diapositivas o editor */}
-        <main className="flex min-h-0 flex-col">
-          {song ? (
-            <>
-              <div className="flex items-center gap-1 border-b border-slate-800 px-3 pt-2">
-                {(["slides", "edit"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setTab(t)}
-                    className={`rounded-t-md px-3 py-1.5 text-sm ${
-                      tab === t ? "bg-slate-800" : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    {t === "slides" ? `Diapositivas (${slides.length})` : "Editar letra"}
-                  </button>
-                ))}
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Buscar…"
+                  className="w-full rounded-md bg-slate-900 px-2 py-1.5 text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                />
               </div>
+              <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+                {filtered.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => setSelectedId(s.id)}
+                      className={`w-full rounded-md px-2 py-2 text-left text-sm ${
+                        s.id === selectedId
+                          ? "bg-slate-800"
+                          : "hover:bg-slate-900"
+                      }`}
+                    >
+                      <div className="truncate font-medium">
+                        {s.title || "Sin título"}
+                      </div>
+                      <div className="truncate text-xs text-slate-400">
+                        {s.author}
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </aside>
 
-              {tab === "slides" ? (
-                <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                  <h2 className="mb-3 text-lg font-semibold">{song.title}</h2>
-                  {slides.length === 0 && (
-                    <p className="text-slate-400">
-                      Esta canción no tiene letra. Ve a «Editar letra» y pégala.
-                    </p>
-                  )}
-                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                    {slides.map((sl, i) => (
+            {/* Centro: diapositivas o editor */}
+            <main className="flex min-h-0 flex-col">
+              {song ? (
+                <>
+                  <div className="flex items-center gap-1 border-b border-slate-800 px-3 pt-2">
+                    {(["slides", "edit"] as const).map((t) => (
                       <button
-                        key={i}
-                        onClick={() => goLive(sl, i)}
-                        className={`overflow-hidden rounded-lg text-left ring-2 transition ${
-                          liveIndex === i && live.slide
-                            ? "ring-red-500"
-                            : "ring-transparent hover:ring-slate-600"
+                        key={t}
+                        onClick={() => setTab(t)}
+                        className={`rounded-t-md px-3 py-1.5 text-sm ${
+                          tab === t
+                            ? "bg-slate-800"
+                            : "text-slate-400 hover:text-slate-200"
                         }`}
                       >
-                        <div className="flex justify-between bg-slate-800 px-2 py-1 text-xs">
-                          <span>{sl.label || `Diapositiva ${i + 1}`}</span>
-                          <span className="text-slate-400">{i + 1}</span>
-                        </div>
-                        <SlideView
-                          state={{ ...live, slide: sl, blank: false, hideText: false }}
-                          className="aspect-video w-full"
-                        />
+                        {t === "slides"
+                          ? `Diapositivas (${slides.length})`
+                          : "Editar letra"}
                       </button>
                     ))}
                   </div>
-                </div>
+
+                  {tab === "slides" ? (
+                    <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                      <h2 className="mb-3 text-lg font-semibold">
+                        {song.title}
+                      </h2>
+                      {slides.length === 0 && (
+                        <p className="text-slate-400">
+                          Esta canción no tiene letra. Ve a «Editar letra» y
+                          pégala.
+                        </p>
+                      )}
+                      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                        {slides.map((sl, i) => (
+                          <button
+                            key={i}
+                            onClick={() => goLive(sl, i)}
+                            className={`overflow-hidden rounded-lg text-left ring-2 transition ${
+                              liveIndex === i &&
+                              live.slide &&
+                              liveDeck?.key === song.id
+                                ? "ring-red-500"
+                                : "ring-transparent hover:ring-slate-600"
+                            }`}
+                          >
+                            <div className="flex justify-between bg-slate-800 px-2 py-1 text-xs">
+                              <span>{sl.label || `Diapositiva ${i + 1}`}</span>
+                              <span className="text-slate-400">{i + 1}</span>
+                            </div>
+                            <SlideView
+                              state={{
+                                ...live,
+                                slide: sl,
+                                blank: false,
+                                hideText: false,
+                              }}
+                              className="aspect-video w-full"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="text-sm">
+                          Título
+                          <input
+                            value={song.title}
+                            onChange={(e) =>
+                              editSong({ title: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                          />
+                        </label>
+                        <label className="text-sm">
+                          Autor
+                          <input
+                            value={song.author}
+                            onChange={(e) =>
+                              editSong({ author: e.target.value })
+                            }
+                            className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                          />
+                        </label>
+                      </div>
+                      <label className="flex items-center gap-2 text-sm">
+                        Líneas por diapositiva:
+                        <select
+                          value={song.linesPerSlide}
+                          onChange={(e) =>
+                            editSong({ linesPerSlide: Number(e.target.value) })
+                          }
+                          className="rounded-md bg-slate-900 px-2 py-1 ring-1 ring-slate-800"
+                        >
+                          {[1, 2, 3, 4, 5, 6].map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="flex min-h-[300px] flex-1 flex-col text-sm">
+                        Letra (pega aquí; deja una línea en blanco entre
+                        estrofas; puedes escribir «Coro», «Verso 1», etc. como
+                        encabezado)
+                        <textarea
+                          value={song.lyrics}
+                          onChange={(e) => editSong({ lyrics: e.target.value })}
+                          placeholder={
+                            "Verso 1\nPrimera línea\nSegunda línea\n\nCoro\n..."
+                          }
+                          className="mt-1 flex-1 resize-none rounded-md bg-slate-900 p-3 font-mono text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                        />
+                      </label>
+                      <div className="flex justify-between">
+                        <button
+                          onClick={() => setTab("slides")}
+                          className="rounded-md bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950"
+                        >
+                          Ver diapositivas
+                        </button>
+                        <button
+                          onClick={deleteSong}
+                          className="rounded-md px-3 py-1.5 text-sm text-red-400 hover:bg-red-950"
+                        >
+                          Eliminar canción
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="text-sm">
-                      Título
-                      <input
-                        value={song.title}
-                        onChange={(e) => editSong({ title: e.target.value })}
-                        className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
-                      />
-                    </label>
-                    <label className="text-sm">
-                      Autor
-                      <input
-                        value={song.author}
-                        onChange={(e) => editSong({ author: e.target.value })}
-                        className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
-                      />
-                    </label>
-                  </div>
-                  <label className="flex items-center gap-2 text-sm">
-                    Líneas por diapositiva:
-                    <select
-                      value={song.linesPerSlide}
-                      onChange={(e) => editSong({ linesPerSlide: Number(e.target.value) })}
-                      className="rounded-md bg-slate-900 px-2 py-1 ring-1 ring-slate-800"
-                    >
-                      {[1, 2, 3, 4, 5, 6].map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex min-h-[300px] flex-1 flex-col text-sm">
-                    Letra (pega aquí; deja una línea en blanco entre estrofas; puedes
-                    escribir «Coro», «Verso 1», etc. como encabezado)
-                    <textarea
-                      value={song.lyrics}
-                      onChange={(e) => editSong({ lyrics: e.target.value })}
-                      placeholder={"Verso 1\nPrimera línea\nSegunda línea\n\nCoro\n..."}
-                      className="mt-1 flex-1 resize-none rounded-md bg-slate-900 p-3 font-mono text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
-                    />
-                  </label>
-                  <div className="flex justify-between">
-                    <button
-                      onClick={() => setTab("slides")}
-                      className="rounded-md bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950"
-                    >
-                      Ver diapositivas
-                    </button>
-                    <button
-                      onClick={deleteSong}
-                      className="rounded-md px-3 py-1.5 text-sm text-red-400 hover:bg-red-950"
-                    >
-                      Eliminar canción
-                    </button>
-                  </div>
+                <div className="m-auto text-slate-400">
+                  Crea una canción para empezar.
                 </div>
               )}
-            </>
-          ) : (
-            <div className="m-auto text-slate-400">Crea una canción para empezar.</div>
-          )}
-        </main>
+            </main>
+          </>
+        )}
 
         {/* En vivo */}
         <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto border-l border-slate-800 p-3">
           <div>
             <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-400">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> En vivo
+              <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />{" "}
+              En vivo
             </div>
-            <SlideView state={live} className="aspect-video w-full rounded-lg ring-1 ring-slate-700" animate />
+            <SlideView
+              state={live}
+              className="aspect-video w-full rounded-lg ring-1 ring-slate-700"
+              animate
+            />
           </div>
           <div className="grid grid-cols-3 gap-2 text-sm">
             <button
@@ -401,7 +513,9 @@ export default function Operador() {
                   onClick={() => update({ background: b.css })}
                   title={b.name}
                   className={`aspect-video rounded-md text-[10px] ring-2 ${
-                    live.background === b.css ? "ring-amber-400" : "ring-transparent"
+                    live.background === b.css
+                      ? "ring-amber-400"
+                      : "ring-transparent"
                   }`}
                   style={{ background: b.css }}
                 >
@@ -457,9 +571,10 @@ export default function Operador() {
             />
           </label>
           <p className="text-xs leading-relaxed text-slate-500">
-            Consejo: conecta el proyector en modo «Extender» y pulsa «Proyectar».
-            La primera vez, Chrome o Edge te pedirán permiso para usar tus
-            pantallas: acéptalo y la letra saldrá directo en el proyector.
+            Consejo: conecta el proyector en modo «Extender» y pulsa
+            «Proyectar». La primera vez, Chrome o Edge te pedirán permiso para
+            usar tus pantallas: acéptalo y la letra saldrá directo en el
+            proyector.
           </p>
         </aside>
       </div>

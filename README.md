@@ -16,6 +16,12 @@ Plataforma para iglesias. Primer módulo: **proyección de letras de alabanza**.
   queda guardada en el equipo y abre aunque se caiga la conexión. En Chrome o
   Edge aparece el botón «Instalar» en la barra de direcciones para tenerla como
   programa. El service worker está en `public/sw.js`.
+- **Biblia** (botón «📖 Biblia»): elegir versión, buscar por cita («Juan 3:16»,
+  «1 Cor 13:4-7», «Sal 23») o por palabra, y proyectar versículo por versículo
+  con la cita al pie. Incluye Reina-Valera 1909 y King James (dominio público),
+  en `public/bibles/`. Para agregar otra versión (con permiso de sus dueños):
+  convertirla con `scripts/convert-bible.py` y sumarla a `VERSIONS` en
+  `src/lib/bible.ts`. Fuente de los textos: scrollmapper/bible_databases.
 - La nube (cuentas, sincronización) vendrá después con Supabase.
 
 Publicado en: https://lumen-studio-lemon.vercel.app/

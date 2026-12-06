@@ -17,7 +17,7 @@ export default function SlideView({
   const longest = Math.max(1, ...lines.map((l) => l.length));
   // Ajusta el tamaño según la línea más larga y la cantidad de líneas.
   // Límite por alto (cqh) y por ancho (cqw): sirve para 16:9, 4:3, 16:10…
-  const byHeight = Math.min(12, 70 / Math.max(lines.length, 1)) * fontScale;
+  const byHeight = Math.min(12, (slide?.footer ? 58 : 70) / Math.max(lines.length, 1)) * fontScale;
   const byWidth = (146 / longest) * fontScale;
   const fontSize = `min(${byHeight}cqh, ${byWidth}cqw)`;
 
@@ -30,7 +30,7 @@ export default function SlideView({
         <div
           // La clave cambia con cada diapositiva (o animación): así se repite.
           key={`${state.animation}|${lines.join("\n")}`}
-          className="absolute inset-0 flex flex-col items-center justify-center px-[6cqw] text-center font-semibold leading-tight text-white [text-shadow:0_0.4cqh_1.2cqh_rgba(0,0,0,.6)]">
+          className={`absolute inset-0 flex flex-col items-center justify-center px-[6cqw] ${slide?.footer ? "pb-[12cqh]" : ""} text-center font-semibold leading-tight text-white [text-shadow:0_0.4cqh_1.2cqh_rgba(0,0,0,.6)]`}>
           {lines.map((l, i) => (
             <p
               key={i}
@@ -42,6 +42,15 @@ export default function SlideView({
               {l}
             </p>
           ))}
+        </div>
+      )}
+      {!blank && !hideText && slide?.footer && (
+        <div
+          key={`f|${state.animation}|${slide.footer}`}
+          className="absolute inset-x-0 bottom-[5cqh] text-center text-[4.5cqh] font-medium text-amber-200 [text-shadow:0_0.3cqh_1cqh_rgba(0,0,0,.6)]"
+          style={animate ? lineAnimation(state.animation, state.animSpeed, lines.length) : {}}
+        >
+          {slide.footer}
         </div>
       )}
     </div>

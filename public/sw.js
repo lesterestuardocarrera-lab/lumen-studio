@@ -1,7 +1,7 @@
 // Service worker de Lumen Studio: guarda la app en el equipo para que
 // funcione aunque se caiga el internet.
 // Cambia VERSION cuando quieras forzar que todos descarguen todo de nuevo.
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = `lumen-${VERSION}`;
 const PAGES = ["/", "/operador", "/salida"];
 
@@ -52,7 +52,12 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Archivos con nombre único (no cambian): primero la copia guardada.
-  if (url.pathname.startsWith("/_next/static/") || /\.(png|svg|ico|woff2?)$/.test(url.pathname)) {
+  // Las Biblias (/bibles/*.json) se guardan la primera vez que se abren.
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/bibles/") ||
+    /\.(png|svg|ico|woff2?)$/.test(url.pathname)
+  ) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
