@@ -122,14 +122,14 @@ export default function ResourcesPanel({
     }
   };
 
-  const project = async (mode: LiveMedia["mode"]) => {
-    if (!selected) return;
-    const file = await selected.file();
-    await setLiveMediaFile(file);
+  const project = async (mode: LiveMedia["mode"], item = selected) => {
+    if (!item) return;
+    const file = await item.file();
+    await setLiveMediaFile(file, item.handle);
     onLive({
       id: mediaId(file),
-      name: selected.name,
-      kind: selected.kind,
+      name: item.name,
+      kind: item.kind,
       mode,
       fit,
     });
@@ -228,7 +228,7 @@ export default function ResourcesPanel({
         {!items && !needsPermission && compact && (
           <p className="text-[11px] leading-snug text-slate-500">
             Elige una carpeta de tu computadora con imágenes o videos. No se
-            suben a internet.
+            suben a internet. Un clic: fondo de la letra · doble clic: pantalla completa.
           </p>
         )}
         {!items && !needsPermission && !compact && (
@@ -281,10 +281,13 @@ export default function ResourcesPanel({
             return (
               <button
                 key={it.path}
-                onClick={() => setSelected(it)}
-                onDoubleClick={() => {
+                // Panel «Fondo»: un clic lo pone de fondo. Vista grande: un clic
+                // selecciona. En ambos, doble clic proyecta a pantalla completa.
+                onClick={() => {
                   setSelected(it);
+                  if (compact) void project("background", it);
                 }}
+                onDoubleClick={() => void project("slide", it)}
                 className={`overflow-hidden rounded-lg text-left ring-2 ${
                   isLive
                     ? "ring-red-500"

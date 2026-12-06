@@ -7,7 +7,13 @@ import { useEffect, useState } from "react";
 import { idbGet, idbSet } from "./idb";
 
 export type MediaKind = "image" | "video";
-export type MediaItem = { name: string; kind: MediaKind; path: string; file: () => Promise<File> };
+export type MediaItem = {
+  name: string;
+  kind: MediaKind;
+  path: string;
+  file: () => Promise<File>;
+  handle?: FileSystemFileHandle;
+};
 
 const IMAGE = /\.(jpe?g|png|gif|webp|avif|bmp|svg)$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v|ogv)$/i;
@@ -71,7 +77,7 @@ export async function listFolder(h: DirHandle, prefix = "", depth = 0): Promise<
       const kind = kindOf(entry.name);
       if (kind) {
         const fh = entry as FileSystemFileHandle;
-        items.push({ name: entry.name, kind, path: prefix + entry.name, file: () => fh.getFile() });
+        items.push({ name: entry.name, kind, path: prefix + entry.name, file: () => fh.getFile(), handle: fh });
       }
     } else if (entry.kind === "directory" && depth < 2 && !entry.name.startsWith(".")) {
       items.push(...(await listFolder(entry as DirHandle, `${prefix}${entry.name}/`, depth + 1)));
@@ -92,16 +98,41 @@ export function itemsFromFiles(files: FileList): MediaItem[] {
     .sort((a, b) => a.path.localeCompare(b.path, "es", { numeric: true }));
 }
 
-// --- Archivo en vivo: se guarda en IndexedDB y se avisa a las salidas ---
+// --- Archivo en vivo: se avisa a las salidas y se guarda en IndexedDB ---
+// Se envía el archivo de inmediato por el canal; en IndexedDB se guarda el
+// "acceso" al archivo (no una copia), para las ventanas que se abran después.
 
 const LIVE_MEDIA_KEY = "live-media";
 const CHANNEL = "lumen-media";
 
-export async function setLiveMediaFile(file: File | null) {
-  await idbSet(LIVE_MEDIA_KEY, file);
+type Stored = File | FileSystemFileHandle;
+let lastFile: File | null = null; // último archivo recibido en esta ventana
+const listeners = new Set<(f: File | null) => void>();
+
+if (typeof window !== "undefined") {
+  const ch = new BroadcastChannel(CHANNEL);
+  ch.onmessage = (e) => {
+    if (e.data?.type !== "media") return;
+    lastFile = (e.data.file as File | null) ?? null;
+    listeners.forEach((fn) => fn(lastFile));
+  };
+}
+
+export async function setLiveMediaFile(file: File | null, handle?: FileSystemFileHandle) {
+  lastFile = file;
+  listeners.forEach((fn) => fn(file));
   const ch = new BroadcastChannel(CHANNEL);
   ch.postMessage({ type: "media", file });
   ch.close();
+  // Sin esperar: un video grande no debe retrasar la proyección.
+  idbSet(LIVE_MEDIA_KEY, handle ?? file).catch(() => {});
+}
+
+async function storedFile(): Promise<File | null> {
+  const v = await idbGet<Stored>(LIVE_MEDIA_KEY);
+  if (!v) return null;
+  if ("getFile" in v) return v.getFile();
+  return v;
 }
 
 /** URL del archivo en vivo (para la ventana de salida y la vista previa). */
@@ -110,25 +141,26 @@ export function useLiveMediaUrl(id: string | null | undefined): string | null {
   useEffect(() => {
     let alive = true;
     let current: string | null = null;
+    let shownId: string | null = null;
     const show = (file: File | null | undefined) => {
       if (!alive) return;
+      const fid = file ? mediaId(file) : null;
+      if (fid === shownId) return;
       if (current) URL.revokeObjectURL(current);
       current = file ? URL.createObjectURL(file) : null;
+      shownId = fid;
       setUrl(current);
     };
-    if (!id) {
-      show(null);
-    } else {
-      idbGet<File>(LIVE_MEDIA_KEY).then((f) => show(f && mediaId(f) === id ? f : null)).catch(() => show(null));
-    }
-    const ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (e) => {
-      const f = e.data?.file as File | null;
+    const accept = (f: File | null) => {
       if (f && id && mediaId(f) === id) show(f);
     };
+    if (!id) show(null);
+    else if (lastFile && mediaId(lastFile) === id) show(lastFile);
+    else storedFile().then((f) => accept(f)).catch(() => {});
+    listeners.add(accept);
     return () => {
       alive = false;
-      ch.close();
+      listeners.delete(accept);
       if (current) URL.revokeObjectURL(current);
     };
   }, [id]);
