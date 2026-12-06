@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Identifica cada versión publicada: las ventanas del proyector se recargan
+  // solas si el operador ya usa una versión más nueva.
+  env: {
+    NEXT_PUBLIC_BUILD: process.env.VERCEL_GIT_COMMIT_SHA ?? `local-${Date.now()}`,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // Procesa Tailwind CSS (no quitar: sin esto el sitio pierde los estilos).

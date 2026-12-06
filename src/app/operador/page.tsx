@@ -697,7 +697,8 @@ export default function Operador() {
                 </label>
               </div>
             )}
-            {bgTab === "personal" && (
+            {/* Se mantiene montado (solo se oculta) para no releer la carpeta. */}
+            <div className={bgTab === "personal" ? "" : "hidden"}>
               <ResourcesPanel
                 compact
                 liveMedia={live.media}
@@ -710,7 +711,7 @@ export default function Operador() {
                   })
                 }
               />
-            )}
+            </div>
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">

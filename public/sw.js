@@ -1,7 +1,7 @@
 // Service worker de Lumen Studio: guarda la app en el equipo para que
 // funcione aunque se caiga el internet.
 // Cambia VERSION cuando quieras forzar que todos descarguen todo de nuevo.
-const VERSION = "v12";
+const VERSION = "v13";
 const CACHE = `lumen-${VERSION}`;
 const PAGES = ["/", "/operador", "/salida"];
 

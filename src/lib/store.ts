@@ -111,10 +111,12 @@ export function newId() {
 
 // --- Estado "en vivo" compartido entre la vista de operador y la salida ---
 
+export const BUILD = process.env.NEXT_PUBLIC_BUILD ?? "dev";
+
 export function publishLive(state: LiveState) {
   localStorage.setItem(LIVE_KEY, JSON.stringify(state));
   const ch = new BroadcastChannel(CHANNEL);
-  ch.postMessage(state);
+  ch.postMessage({ ...state, build: BUILD });
   ch.close();
 }
 
@@ -136,6 +138,13 @@ export function useLiveState(): LiveState {
     const ch = new BroadcastChannel(CHANNEL);
     ch.onmessage = (e) => {
       if (e.data && e.data.type === "hello") return;
+      // El operador usa una versión más nueva: recargar esta ventana.
+      // (Solo una vez por versión, para no recargar en bucle.)
+      if (e.data?.build && e.data.build !== BUILD && sessionStorage.getItem("lumen.reloadedFor") !== e.data.build) {
+        sessionStorage.setItem("lumen.reloadedFor", e.data.build);
+        window.location.reload();
+        return;
+      }
       setState({ ...DEFAULT_LIVE, ...(e.data as LiveState) });
     };
     // Pide al operador el estado actual (por si esta ventana se abrió después).
@@ -163,7 +172,7 @@ export function useAnswerOutputs(getState: () => LiveState) {
   useEffect(() => {
     const ch = new BroadcastChannel(CHANNEL);
     ch.onmessage = (e) => {
-      if (e.data && e.data.type === "hello") ch.postMessage(getState());
+      if (e.data && e.data.type === "hello") ch.postMessage({ ...getState(), build: BUILD });
     };
     return () => ch.close();
   }, [getState]);
