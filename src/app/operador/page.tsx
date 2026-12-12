@@ -17,7 +17,12 @@ import { setLiveMediaFile, useLiveMediaUrl } from "@/lib/media";
 import { closeOutputs, openOutputs } from "@/lib/projector";
 import { loadOutputs, type OutputConfig } from "@/lib/outputs";
 import { ANIMATIONS, SPEEDS } from "@/lib/animations";
-import { slideKey, splitLyrics, type Slide } from "@/lib/slides";
+import type { Slide } from "@/lib/slides";
+import { BACKGROUNDS, SOLIDS, songSlides } from "@/lib/backgrounds";
+import AccountButton from "@/components/AccountButton";
+import { useSession } from "@/lib/supabase";
+import { useCloudSync } from "@/lib/sync";
+import { useRemoteHost, type RemoteCommand } from "@/lib/remote";
 import {
   DEFAULT_LIVE,
   loadSongs,
@@ -25,35 +30,15 @@ import {
   publishLive,
   useAnswerOutputs,
   saveSongs,
+  SONGS_EVENT,
   type LiveState,
   type Song,
 } from "@/lib/store";
 
-const SOLIDS = [
-  "#000000",
-  "#0f172a",
-  "#1e3a8a",
-  "#14532d",
-  "#7f1d1d",
-  "#4c1d95",
-  "#334155",
-  "#0e7490",
-  "#b45309",
-  "#be185d",
-  "#f5f5f4",
-  "#ffffff",
-];
-
-const BACKGROUNDS = [
-  { name: "Noche", css: "linear-gradient(135deg,#0f172a,#1e1b4b)" },
-  { name: "Amanecer", css: "linear-gradient(135deg,#7c2d12,#db2777)" },
-  { name: "Océano", css: "linear-gradient(135deg,#0c4a6e,#0f766e)" },
-  { name: "Bosque", css: "linear-gradient(135deg,#14532d,#365314)" },
-  { name: "Púrpura", css: "linear-gradient(135deg,#3b0764,#6d28d9)" },
-  { name: "Negro", css: "#000" },
-];
-
 export default function Operador() {
+  const session = useSession();
+  const userId = session?.user.id ?? null;
+  useCloudSync(userId);
   const [songs, setSongs] = useState<Song[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<"slides" | "quick" | "edit">("slides");
@@ -94,19 +79,18 @@ export default function Operador() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSongs(s);
     setSelectedId(s[0]?.id ?? null);
+    // Cuando llegan cambios de la nube (otro aparato editó), recargar.
+    const onSync = () => {
+      const fresh = loadSongs();
+      setSongs(fresh);
+      setSelectedId((id) => (fresh.some((x) => x.id === id) ? id : (fresh[0]?.id ?? null)));
+    };
+    window.addEventListener(SONGS_EVENT, onSync);
+    return () => window.removeEventListener(SONGS_EVENT, onSync);
   }, []);
 
   const song = songs.find((s) => s.id === selectedId) ?? null;
-  const slides = useMemo(
-    () =>
-      song
-        ? splitLyrics(song.lyrics, song.linesPerSlide).map((sl) => ({
-            ...sl,
-            style: { ...song.style, ...song.slideStyles?.[slideKey(sl.lines)] },
-          }))
-        : [],
-    [song],
-  );
+  const slides = useMemo(() => (song ? songSlides(song) : []), [song]);
 
   const update = (patch: Partial<LiveState>) => {
     setLive((prev) => {
@@ -143,7 +127,7 @@ export default function Operador() {
         return next;
       });
     },
-    [],
+    [setLiveIndex, setLiveDeck, setLive],
   );
 
   const goLive = useCallback(
@@ -189,6 +173,68 @@ export default function Operador() {
     setSelectedId(next[0]?.id ?? null);
   };
 
+  // Avanzar o retroceder: lo que está en vivo; si no hay nada, la canción abierta.
+  const step = (fwd: boolean) => {
+    const deck =
+      liveDeck ??
+      (mode === "songs" && song
+        ? { slides, title: song.title, key: song.id }
+        : null);
+    if (!deck || !deck.slides.length) return;
+    const i =
+      liveIndex === null || !liveDeck
+        ? 0
+        : fwd
+          ? Math.min(liveIndex + 1, deck.slides.length - 1)
+          : Math.max(liveIndex - 1, 0);
+    goLiveDeck(deck.slides, i, deck.title, deck.key);
+  };
+
+  // Órdenes que llegan del iPad o celular (control remoto).
+  const onRemote = (c: RemoteCommand) => {
+    switch (c.t) {
+      case "next":
+        return step(true);
+      case "prev":
+        return step(false);
+      case "goto":
+        if (liveDeck && liveDeck.slides[c.i])
+          goLiveDeck(liveDeck.slides, c.i, liveDeck.title, liveDeck.key);
+        return;
+      case "song": {
+        const s = loadSongs().find((x) => x.id === c.id);
+        if (!s) return;
+        const deck = songSlides(s);
+        if (deck[c.i]) goLiveDeck(deck, c.i, s.title, s.id);
+        if (mode === "songs") setSelectedId(s.id);
+        return;
+      }
+      case "blank":
+        return update({ blank: !liveRef.current.blank });
+      case "hideText":
+        return update({ hideText: !liveRef.current.hideText });
+      case "clear":
+        return goLive(null, null);
+      case "bg":
+        return setBackground(c.css);
+      case "mediaOff":
+        return update({ media: null });
+      case "video":
+        return update({ videoPaused: c.paused });
+      case "fontScale":
+        return update({ fontScale: Math.min(1.4, Math.max(0.6, c.v)) });
+    }
+  };
+  const { remotes } = useRemoteHost(
+    userId,
+    {
+      live,
+      deck: liveDeck,
+      index: liveIndex,
+    },
+    onRemote,
+  );
+
   // Atajos de teclado: flechas / espacio = avanzar, B = pantalla negra.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -211,16 +257,7 @@ export default function Operador() {
       ].includes(e.key);
       if (isNav && deck && deck.slides.length) {
         e.preventDefault();
-        const fwd = ["ArrowRight", "ArrowDown", " ", "PageDown"].includes(
-          e.key,
-        );
-        const i =
-          liveIndex === null || !liveDeck
-            ? 0
-            : fwd
-              ? Math.min(liveIndex + 1, deck.slides.length - 1)
-              : Math.max(liveIndex - 1, 0);
-        goLiveDeck(deck.slides, i, deck.title, deck.key);
+        step(["ArrowRight", "ArrowDown", " ", "PageDown"].includes(e.key));
       } else if (e.key.toLowerCase() === "b") {
         update({ blank: !live.blank });
       } else if (e.key === "Escape") {
@@ -295,6 +332,7 @@ export default function Operador() {
         </nav>
         <div className="flex items-center gap-2 text-sm">
           <ConnectionBadge />
+          <AccountButton remotes={remotes} />
           <span className="hidden text-noche-400 md:inline">
             ← → avanzar · B pantalla negra · Esc limpiar
           </span>

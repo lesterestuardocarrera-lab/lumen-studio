@@ -1,6 +1,6 @@
 "use client";
 // Almacenamiento local (en el navegador). Funciona sin internet.
-// Más adelante se sincronizará con la nube (Supabase).
+// Si hay cuenta abierta, src/lib/sync.ts lo sincroniza con la nube.
 
 import { useEffect, useState } from "react";
 import type { Slide } from "./slides";
@@ -112,8 +112,36 @@ export function loadSongs(): Song[] {
   }
 }
 
+export const SONGS_EVENT = "lumen:songs"; // avisa que las canciones cambiaron
+const DELETED_KEY = "lumen.deleted.v1"; // canciones borradas: { id: fecha }
+
+/** Guarda las canciones que cambió el usuario (y anota las que borró). */
 export function saveSongs(songs: Song[]) {
+  const before = loadSongs();
+  const ids = new Set(songs.map((s) => s.id));
+  const deleted = loadDeleted();
+  for (const s of before) if (!ids.has(s.id)) deleted[s.id] = Date.now();
+  for (const id of ids) delete deleted[id];
+  localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
+  writeSongs(songs);
+  window.dispatchEvent(new CustomEvent("lumen:songs-edited"));
+}
+
+/** Escribe las canciones tal cual (lo usa la sincronización). */
+export function writeSongs(songs: Song[]) {
   localStorage.setItem(SONGS_KEY, JSON.stringify(songs));
+}
+
+export function loadDeleted(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(DELETED_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function writeDeleted(d: Record<string, number>) {
+  localStorage.setItem(DELETED_KEY, JSON.stringify(d));
 }
 
 export function newId() {
