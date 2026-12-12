@@ -1,9 +1,9 @@
 // Service worker de Lumen Studio: guarda la app en el equipo para que
 // funcione aunque se caiga el internet.
 // Cambia VERSION cuando quieras forzar que todos descarguen todo de nuevo.
-const VERSION = "v20";
+const VERSION = "v21";
 const CACHE = `lumen-${VERSION}`;
-const PAGES = ["/", "/operador", "/salida"];
+const PAGES = ["/", "/operador", "/salida", "/cuenta", "/control"];
 
 // Al instalar: descarga las páginas y todos los archivos que usan.
 self.addEventListener("install", (event) => {
