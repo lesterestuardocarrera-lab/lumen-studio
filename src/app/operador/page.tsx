@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import SlideView from "@/components/SlideView";
 import ConnectionBadge from "@/components/ConnectionBadge";
 import OutputsDialog from "@/components/OutputsDialog";
@@ -268,36 +269,38 @@ export default function Operador() {
   );
 
   return (
-    <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
-      <header className="flex items-center justify-between border-b border-slate-800 px-4 py-2">
-        <Link href="/" className="font-bold tracking-tight">
-          <span className="text-amber-400">✦</span> Lumen Studio
+    <div className="flex h-screen flex-col bg-noche-950 text-noche-100">
+      <header className="flex items-center justify-between border-b border-noche-800 px-4 py-2">
+        <Link href="/" aria-label="Lumen Studio, ir al inicio">
+          <Logo size={24} />
         </Link>
-        <nav className="ml-6 mr-auto flex gap-1 rounded-lg bg-slate-900 p-1 text-sm">
+        <nav className="ml-6 mr-auto flex gap-1 rounded-lg bg-noche-900 p-1 text-sm">
           {(
             [
-              ["songs", "♪ Canciones"],
-              ["bible", "📖 Biblia"],
-              ["resources", "🖼 Recursos"],
+              // Cada sección tiene su color del vitral.
+              ["songs", "Canciones", "bg-vitral-500"],
+              ["bible", "Biblia", "bg-oro"],
+              ["resources", "Recursos", "bg-magenta"],
             ] as const
-          ).map(([m, label]) => (
+          ).map(([m, label, dot]) => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`rounded-md px-3 py-1 ${mode === m ? "bg-slate-700 font-semibold" : "text-slate-400 hover:text-white"}`}
+              className={`flex items-center gap-2 rounded-md px-3 py-1 ${mode === m ? "bg-noche-700 font-semibold text-white" : "text-noche-400 hover:text-white"}`}
             >
+              <span className={`h-2 w-2 rotate-45 rounded-[1px] ${dot}`} aria-hidden="true" />
               {label}
             </button>
           ))}
         </nav>
         <div className="flex items-center gap-2 text-sm">
           <ConnectionBadge />
-          <span className="hidden text-slate-400 md:inline">
+          <span className="hidden text-noche-400 md:inline">
             ← → avanzar · B pantalla negra · Esc limpiar
           </span>
           <button
             onClick={() => setShowOutputs(true)}
-            className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
+            className="rounded-md border border-noche-700 px-3 py-1.5 hover:bg-noche-800"
           >
             ⚙ Configurar salidas
           </button>
@@ -306,13 +309,13 @@ export default function Operador() {
               closeOutputs();
               setNotice(null);
             }}
-            className="rounded-md border border-slate-700 px-3 py-1.5 hover:bg-slate-800"
+            className="rounded-md border border-noche-700 px-3 py-1.5 hover:bg-noche-800"
           >
             Detener
           </button>
           <button
             onClick={openOutput}
-            className="rounded-md bg-amber-500 px-3 py-1.5 font-semibold text-slate-950 hover:bg-amber-400"
+            className="rounded-md bg-vitral-500 px-3 py-1.5 font-semibold text-noche-950 hover:bg-vitral-400"
           >
             ▶ Proyectar
           </button>
@@ -328,11 +331,11 @@ export default function Operador() {
       )}
 
       {notice && (
-        <div className="flex items-center justify-between gap-3 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
+        <div className="flex items-center justify-between gap-3 border-b border-vitral-500/30 bg-vitral-500/10 px-4 py-2 text-sm text-vitral-200">
           <span>{notice}</span>
           <button
             onClick={() => setNotice(null)}
-            className="text-amber-300 hover:text-white"
+            className="text-vitral-300 hover:text-white"
           >
             ✕
           </button>
@@ -361,11 +364,11 @@ export default function Operador() {
         ) : (
           <>
             {/* Biblioteca */}
-            <aside className="flex min-h-0 flex-col border-r border-slate-800">
+            <aside className="flex min-h-0 flex-col border-r border-noche-800">
               <div className="space-y-2 p-3">
                 <button
                   onClick={addSong}
-                  className="w-full rounded-md border border-slate-700 py-1.5 text-sm hover:bg-slate-800"
+                  className="w-full rounded-md border border-noche-700 py-1.5 text-sm hover:bg-noche-800"
                 >
                   + Nueva canción
                 </button>
@@ -373,7 +376,7 @@ export default function Operador() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar…"
-                  className="w-full rounded-md bg-slate-900 px-2 py-1.5 text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                  className="w-full rounded-md bg-noche-900 px-2 py-1.5 text-sm outline-none ring-1 ring-noche-800 focus:ring-vitral-500"
                 />
               </div>
               <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -383,14 +386,14 @@ export default function Operador() {
                       onClick={() => setSelectedId(s.id)}
                       className={`w-full rounded-md px-2 py-2 text-left text-sm ${
                         s.id === selectedId
-                          ? "bg-slate-800"
-                          : "hover:bg-slate-900"
+                          ? "bg-noche-800"
+                          : "hover:bg-noche-900"
                       }`}
                     >
                       <div className="truncate font-medium">
                         {s.title || "Sin título"}
                       </div>
-                      <div className="truncate text-xs text-slate-400">
+                      <div className="truncate text-xs text-noche-400">
                         {s.author}
                       </div>
                     </button>
@@ -403,15 +406,15 @@ export default function Operador() {
             <main className="flex min-h-0 flex-col">
               {song ? (
                 <>
-                  <div className="flex items-center gap-1 border-b border-slate-800 px-3 pt-2">
+                  <div className="flex items-center gap-1 border-b border-noche-800 px-3 pt-2">
                     {(["slides", "quick", "edit"] as const).map((t) => (
                       <button
                         key={t}
                         onClick={() => setTab(t)}
                         className={`rounded-t-md px-3 py-1.5 text-sm ${
                           tab === t
-                            ? "bg-slate-800"
-                            : "text-slate-400 hover:text-slate-200"
+                            ? "bg-noche-800"
+                            : "text-noche-400 hover:text-noche-200"
                         }`}
                       >
                         {t === "slides"
@@ -429,7 +432,7 @@ export default function Operador() {
                         {song.title}
                       </h2>
                       {slides.length === 0 && (
-                        <p className="text-slate-400">
+                        <p className="text-noche-400">
                           Esta canción no tiene letra. Ve a «Letra rápida» y
                           pégala.
                         </p>
@@ -444,12 +447,12 @@ export default function Operador() {
                               live.slide &&
                               liveDeck?.key === song.id
                                 ? "ring-red-500"
-                                : "ring-transparent hover:ring-slate-600"
+                                : "ring-transparent hover:ring-noche-600"
                             }`}
                           >
-                            <div className="flex justify-between bg-slate-800 px-2 py-1 text-xs">
+                            <div className="flex justify-between bg-noche-800 px-2 py-1 text-xs">
                               <span>{sl.label || `Diapositiva ${i + 1}`}</span>
-                              <span className="text-slate-400">{i + 1}</span>
+                              <span className="text-noche-400">{i + 1}</span>
                             </div>
                             <SlideView
                               state={{
@@ -481,7 +484,7 @@ export default function Operador() {
                             onChange={(e) =>
                               editSong({ title: e.target.value })
                             }
-                            className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                            className="mt-1 w-full rounded-md bg-noche-900 px-2 py-1.5 outline-none ring-1 ring-noche-800 focus:ring-vitral-500"
                           />
                         </label>
                         <label className="text-sm">
@@ -491,7 +494,7 @@ export default function Operador() {
                             onChange={(e) =>
                               editSong({ author: e.target.value })
                             }
-                            className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                            className="mt-1 w-full rounded-md bg-noche-900 px-2 py-1.5 outline-none ring-1 ring-noche-800 focus:ring-vitral-500"
                           />
                         </label>
                       </div>
@@ -502,7 +505,7 @@ export default function Operador() {
                           onChange={(e) =>
                             editSong({ linesPerSlide: Number(e.target.value) })
                           }
-                          className="rounded-md bg-slate-900 px-2 py-1 ring-1 ring-slate-800"
+                          className="rounded-md bg-noche-900 px-2 py-1 ring-1 ring-noche-800"
                         >
                           {[1, 2, 3, 4, 5, 6].map((n) => (
                             <option key={n}>{n}</option>
@@ -519,13 +522,13 @@ export default function Operador() {
                           placeholder={
                             "Verso 1\nPrimera línea\nSegunda línea\n\nCoro\n..."
                           }
-                          className="mt-1 flex-1 resize-none rounded-md bg-slate-900 p-3 font-mono text-sm outline-none ring-1 ring-slate-800 focus:ring-amber-500"
+                          className="mt-1 flex-1 resize-none rounded-md bg-noche-900 p-3 font-mono text-sm outline-none ring-1 ring-noche-800 focus:ring-vitral-500"
                         />
                       </label>
                       <div className="flex justify-between">
                         <button
                           onClick={() => setTab("slides")}
-                          className="rounded-md bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950"
+                          className="rounded-md bg-vitral-500 px-3 py-1.5 text-sm font-semibold text-noche-950"
                         >
                           Ver diapositivas
                         </button>
@@ -540,7 +543,7 @@ export default function Operador() {
                   )}
                 </>
               ) : (
-                <div className="m-auto text-slate-400">
+                <div className="m-auto text-noche-400">
                   Crea una canción para empezar.
                 </div>
               )}
@@ -549,7 +552,7 @@ export default function Operador() {
         )}
 
         {/* En vivo */}
-        <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto border-l border-slate-800 p-3">
+        <aside className="flex min-h-0 flex-col gap-4 overflow-y-auto border-l border-noche-800 p-3">
           <div>
             <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-red-400">
               <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />{" "}
@@ -557,7 +560,7 @@ export default function Operador() {
             </div>
             <SlideView
               state={live}
-              className="aspect-video w-full rounded-lg ring-1 ring-slate-700"
+              className="aspect-video w-full rounded-lg ring-1 ring-noche-700"
               animate
               mediaUrl={liveMediaUrl}
               preview
@@ -566,32 +569,32 @@ export default function Operador() {
           <div className="grid grid-cols-3 gap-2 text-sm">
             <button
               onClick={() => update({ blank: !live.blank })}
-              className={`rounded-md py-2 ${live.blank ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
+              className={`rounded-md py-2 ${live.blank ? "bg-red-600" : "bg-noche-800 hover:bg-noche-700"}`}
             >
               Negro
             </button>
             <button
               onClick={() => update({ hideText: !live.hideText })}
-              className={`rounded-md py-2 ${live.hideText ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
+              className={`rounded-md py-2 ${live.hideText ? "bg-vitral-600" : "bg-noche-800 hover:bg-noche-700"}`}
             >
               Sin texto
             </button>
             <button
               onClick={() => goLive(null, null)}
-              className="rounded-md bg-slate-800 py-2 hover:bg-slate-700"
+              className="rounded-md bg-noche-800 py-2 hover:bg-noche-700"
             >
               Limpiar
             </button>
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wide text-noche-400">
                 Animación
               </span>
               <select
                 value={live.animSpeed}
                 onChange={(e) => update({ animSpeed: Number(e.target.value) })}
-                className="rounded-md bg-slate-900 px-2 py-0.5 text-xs ring-1 ring-slate-700"
+                className="rounded-md bg-noche-900 px-2 py-0.5 text-xs ring-1 ring-noche-700"
                 title="Velocidad"
               >
                 {SPEEDS.map((sp) => (
@@ -608,8 +611,8 @@ export default function Operador() {
                   onClick={() => update({ animation: a.id })}
                   className={`rounded-md px-2 py-1.5 text-xs ${
                     live.animation === a.id
-                      ? "bg-amber-500 font-semibold text-slate-950"
-                      : "bg-slate-800 hover:bg-slate-700"
+                      ? "bg-vitral-500 font-semibold text-noche-950"
+                      : "bg-noche-800 hover:bg-noche-700"
                   }`}
                 >
                   {a.name}
@@ -626,10 +629,10 @@ export default function Operador() {
               step={0.05}
               value={live.fontScale}
               onChange={(e) => update({ fontScale: Number(e.target.value) })}
-              className="w-full accent-amber-500"
+              className="w-full accent-vitral-500"
             />
           </label>
-          <p className="text-xs leading-relaxed text-slate-500">
+          <p className="text-xs leading-relaxed text-noche-500">
             Consejo: conecta el proyector en modo «Extender» y pulsa
             «Proyectar». La primera vez, Chrome o Edge te pedirán permiso para
             usar tus pantallas: acéptalo y la letra saldrá directo en el
@@ -639,12 +642,12 @@ export default function Operador() {
       </div>
 
       {/* Barra de fondos (abajo) */}
-      <section className="shrink-0 border-t border-slate-800 bg-slate-950">
+      <section className="shrink-0 border-t border-noche-800 bg-noche-950">
         <div className="flex items-center gap-3 px-3 py-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-xs font-semibold uppercase tracking-wide text-noche-400">
             Fondos
           </span>
-          <div className="flex gap-0.5 rounded-md bg-slate-900 p-0.5 text-xs">
+          <div className="flex gap-0.5 rounded-md bg-noche-900 p-0.5 text-xs">
             {(
               [
                 ["gradient", "Degradados"],
@@ -659,18 +662,18 @@ export default function Operador() {
                   setBgTab(t);
                   setTrayOpen(true);
                 }}
-                className={`rounded px-2.5 py-1 ${bgTab === t && trayOpen ? "bg-slate-700 text-white" : "text-slate-400 hover:text-white"}`}
+                className={`rounded px-2.5 py-1 ${bgTab === t && trayOpen ? "bg-noche-700 text-white" : "text-noche-400 hover:text-white"}`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <label className="ml-auto flex items-center gap-1.5 text-xs text-slate-400">
+          <label className="ml-auto flex items-center gap-1.5 text-xs text-noche-400">
             Entrada
             <select
               value={live.bgTransition ?? "fade"}
               onChange={(e) => update({ bgTransition: e.target.value as BgTransition })}
-              className="rounded bg-slate-900 px-1.5 py-1 text-slate-200 ring-1 ring-slate-700"
+              className="rounded bg-noche-900 px-1.5 py-1 text-noche-200 ring-1 ring-noche-700"
               title="Efecto con el que entra cada fondo nuevo en el proyector"
             >
               {BG_TRANSITIONS.map((t) => (
@@ -683,7 +686,7 @@ export default function Operador() {
               value={live.bgSpeed ?? 1}
               onChange={(e) => update({ bgSpeed: Number(e.target.value) })}
               disabled={live.bgTransition === "cut"}
-              className="rounded bg-slate-900 px-1.5 py-1 text-slate-200 ring-1 ring-slate-700 disabled:opacity-40"
+              className="rounded bg-noche-900 px-1.5 py-1 text-noche-200 ring-1 ring-noche-700 disabled:opacity-40"
               title="Duración del efecto"
             >
               {BG_SPEEDS.map((v) => (
@@ -695,7 +698,7 @@ export default function Operador() {
           </label>
           <button
             onClick={() => setTrayOpen(!trayOpen)}
-            className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded px-2 py-1 text-xs text-noche-400 hover:bg-noche-800 hover:text-white"
             title={trayOpen ? "Ocultar barra" : "Mostrar barra"}
           >
             {trayOpen ? "▾ Ocultar" : "▴ Mostrar"}
@@ -714,7 +717,7 @@ export default function Operador() {
                     title={b.name}
                     className={`aspect-video w-40 shrink-0 self-start rounded-md text-xs ring-2 ${
                       live.background === b.css
-                        ? "ring-amber-400"
+                        ? "ring-vitral-400"
                         : "ring-transparent"
                     }`}
                     style={{ background: b.css }}
@@ -732,12 +735,12 @@ export default function Operador() {
                       key={c}
                       onClick={() => setBackground(c)}
                       title={c}
-                      className={`h-12 w-12 rounded-md ring-2 ${live.background === c ? "ring-amber-400" : "ring-slate-700"}`}
+                      className={`h-12 w-12 rounded-md ring-2 ${live.background === c ? "ring-vitral-400" : "ring-noche-700"}`}
                       style={{ background: c }}
                     />
                   ))}
                 </div>
-                <label className="flex items-center gap-2 text-xs text-slate-400">
+                <label className="flex items-center gap-2 text-xs text-noche-400">
                   Otro color:
                   <input
                     type="color"
@@ -789,7 +792,7 @@ export default function Operador() {
             </div>
           )}
           {live.media && (
-            <div className="flex w-72 shrink-0 flex-col gap-1.5 overflow-y-auto rounded-lg bg-slate-900 p-2.5 ring-1 ring-slate-800">
+            <div className="flex w-72 shrink-0 flex-col gap-1.5 overflow-y-auto rounded-lg bg-noche-900 p-2.5 ring-1 ring-noche-800">
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate">
                   {live.media.kind === "youtube"
@@ -798,7 +801,7 @@ export default function Operador() {
                       ? "🎬"
                       : "🖼"}{" "}
                   {live.media.name}
-                  <span className="ml-1 text-xs text-slate-500">
+                  <span className="ml-1 text-xs text-noche-500">
                     (
                     {live.media.mode === "slide"
                       ? "pantalla completa"
@@ -821,7 +824,7 @@ export default function Operador() {
                   <div className="grid grid-cols-4 gap-1.5 text-xs">
                     <button
                       onClick={() => update({ videoPaused: !live.videoPaused })}
-                      className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                      className="rounded-md bg-noche-800 py-1.5 hover:bg-noche-700"
                     >
                       {live.videoPaused ? "▶ Play" : "⏸ Pausa"}
                     </button>
@@ -829,24 +832,24 @@ export default function Operador() {
                       onClick={() =>
                         update({ videoRestart: Date.now(), videoPaused: false })
                       }
-                      className="rounded-md bg-slate-800 py-1.5 hover:bg-slate-700"
+                      className="rounded-md bg-noche-800 py-1.5 hover:bg-noche-700"
                     >
                       ⏮ Inicio
                     </button>
                     <button
                       onClick={() => update({ videoMuted: !live.videoMuted })}
-                      className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                      className={`rounded-md py-1.5 ${live.videoMuted ? "bg-red-600" : "bg-noche-800 hover:bg-noche-700"}`}
                     >
                       {live.videoMuted ? "🔇 Mudo" : "🔊 Sonido"}
                     </button>
                     <button
                       onClick={() => update({ videoLoop: !live.videoLoop })}
-                      className={`rounded-md py-1.5 ${live.videoLoop ? "bg-amber-600" : "bg-slate-800 hover:bg-slate-700"}`}
+                      className={`rounded-md py-1.5 ${live.videoLoop ? "bg-vitral-600" : "bg-noche-800 hover:bg-noche-700"}`}
                     >
                       🔁 Repetir
                     </button>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] tabular-nums text-slate-400">
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums text-noche-400">
                     <span>{fmtTime(seekDrag ?? mediaStatus?.time ?? 0)}</span>
                     <input
                       type="range"
@@ -870,25 +873,25 @@ export default function Operador() {
                     <span>{fmtTime(mediaStatus?.duration ?? 0)}</span>
                   </div>
                   {!mediaStatus && (
-                    <p className="rounded bg-slate-800 px-2 py-1 text-[11px] leading-snug text-slate-300">
+                    <p className="rounded bg-noche-800 px-2 py-1 text-[11px] leading-snug text-noche-300">
                       Esperando respuesta del proyector… Si no cambia, cierra la
                       ventana del proyector y vuelve a abrirla.
                     </p>
                   )}
                   {mediaStatus && !mediaStatus.sound && (
-                    <p className="rounded bg-slate-800 px-2 py-1 text-[11px] leading-snug text-slate-300">
+                    <p className="rounded bg-noche-800 px-2 py-1 text-[11px] leading-snug text-noche-300">
                       Esta salida no tiene el sonido asignado. Revisa
                       «Configurar salidas»: suena la primera salida de
                       congregación activa.
                     </p>
                   )}
                   {mediaStatus?.needsClick && (
-                    <p className="rounded bg-amber-500/15 px-2 py-1 text-[11px] leading-snug text-amber-200">
+                    <p className="rounded bg-vitral-500/15 px-2 py-1 text-[11px] leading-snug text-vitral-200">
                       🔇 El navegador bloqueó el sonido: haz un clic en la
                       ventana del proyector para activarlo.
                     </p>
                   )}
-                  <label className="flex items-center gap-2 text-xs text-slate-400">
+                  <label className="flex items-center gap-2 text-xs text-noche-400">
                     Volumen
                     <input
                       type="range"
@@ -899,7 +902,7 @@ export default function Operador() {
                       onChange={(e) =>
                         update({ videoVolume: Number(e.target.value) })
                       }
-                      className="flex-1 accent-amber-500"
+                      className="flex-1 accent-vitral-500"
                     />
                     <span className="w-8 text-right tabular-nums">
                       {live.videoVolume ?? 100}

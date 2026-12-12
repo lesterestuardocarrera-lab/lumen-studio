@@ -114,11 +114,11 @@ export default function BiblePanel({
   return (
     <div className="flex min-h-0 flex-col md:col-span-2">
       {/* Barra superior */}
-      <form onSubmit={search} className="flex flex-wrap items-center gap-2 border-b border-slate-800 p-3">
+      <form onSubmit={search} className="flex flex-wrap items-center gap-2 border-b border-noche-800 p-3">
         <select
           value={versionId}
           onChange={(e) => chooseVersion(e.target.value)}
-          className="rounded-md bg-slate-900 px-2 py-1.5 text-sm ring-1 ring-slate-700"
+          className="rounded-md bg-noche-900 px-2 py-1.5 text-sm ring-1 ring-noche-700"
           title="Versión"
         >
           {VERSIONS.map((v) => (
@@ -131,19 +131,19 @@ export default function BiblePanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar: «Juan 3:16», «Sal 23», «1 Cor 13:4-7» o una palabra"
-          className="min-w-[240px] flex-1 rounded-md bg-slate-900 px-3 py-1.5 text-sm outline-none ring-1 ring-slate-700 focus:ring-amber-500"
+          className="min-w-[240px] flex-1 rounded-md bg-noche-900 px-3 py-1.5 text-sm outline-none ring-1 ring-noche-700 focus:ring-vitral-500"
         />
-        <button className="rounded-md bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-amber-400">
+        <button className="rounded-md bg-vitral-500 px-3 py-1.5 text-sm font-semibold text-noche-950 hover:bg-vitral-400">
           Buscar
         </button>
       </form>
       {(msg || error) && (
-        <p className="border-b border-slate-800 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">{error ?? msg}</p>
+        <p className="border-b border-noche-800 bg-vitral-500/10 px-3 py-2 text-sm text-vitral-200">{error ?? msg}</p>
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-[170px_1fr]">
         {/* Libros y capítulos */}
-        <div className="flex min-h-0 flex-col border-r border-slate-800">
+        <div className="flex min-h-0 flex-col border-r border-noche-800">
           <ul className="min-h-0 flex-1 overflow-y-auto p-2 text-sm">
             {BOOKS.map((b, i) => (
               <li key={i}>
@@ -155,8 +155,8 @@ export default function BiblePanel({
                     setHits(null);
                   }}
                   className={`w-full rounded px-2 py-1 text-left ${
-                    i === book ? "bg-slate-800 text-amber-300" : "hover:bg-slate-900"
-                  } ${i === 39 ? "mt-2 border-t border-slate-800 pt-2" : ""}`}
+                    i === book ? "bg-noche-800 text-vitral-300" : "hover:bg-noche-900"
+                  } ${i === 39 ? "mt-2 border-t border-noche-800 pt-2" : ""}`}
                 >
                   {version.lang === "es" ? b[0] : b[1]}
                 </button>
@@ -167,7 +167,7 @@ export default function BiblePanel({
 
         <div className="flex min-h-0 flex-col">
           {/* Capítulos */}
-          <div className="flex flex-wrap gap-1 border-b border-slate-800 p-2">
+          <div className="flex flex-wrap gap-1 border-b border-noche-800 p-2">
             {Array.from({ length: chapterCount }, (_, i) => i + 1).map((c) => (
               <button
                 key={c}
@@ -177,7 +177,7 @@ export default function BiblePanel({
                   setHits(null);
                 }}
                 className={`h-7 min-w-7 rounded px-1 text-xs ${
-                  c === chapter ? "bg-amber-500 font-semibold text-slate-950" : "bg-slate-900 hover:bg-slate-800"
+                  c === chapter ? "bg-vitral-500 font-semibold text-noche-950" : "bg-noche-900 hover:bg-noche-800"
                 }`}
               >
                 {c}
@@ -187,10 +187,10 @@ export default function BiblePanel({
 
           {/* Versículos o resultados */}
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            {!bible && !error && <p className="text-slate-400">Cargando {version.name}…</p>}
+            {!bible && !error && <p className="text-noche-400">Cargando {version.name}…</p>}
             {hits ? (
               <>
-                <h2 className="mb-2 text-sm text-slate-400">
+                <h2 className="mb-2 text-sm text-noche-400">
                   {hits.length >= 100 ? "Primeros 100 resultados" : `${hits.length} resultados`} para «{query}»
                 </h2>
                 <ul className="space-y-1">
@@ -198,12 +198,12 @@ export default function BiblePanel({
                     <li key={i}>
                       <button
                         onClick={() => openHit(h)}
-                        className="w-full rounded-md px-3 py-2 text-left hover:bg-slate-900"
+                        className="w-full rounded-md px-3 py-2 text-left hover:bg-noche-900"
                       >
-                        <span className="mr-2 text-sm font-semibold text-amber-300">
+                        <span className="mr-2 text-sm font-semibold text-vitral-300">
                           {bookName(h.book, version.lang)} {h.chapter}:{h.verse}
                         </span>
-                        <span className="text-sm text-slate-300">{h.text}</span>
+                        <span className="text-sm text-noche-300">{h.text}</span>
                       </button>
                     </li>
                   ))}
@@ -213,9 +213,9 @@ export default function BiblePanel({
               bible && (
                 <>
                   <h2 className="mb-1 text-lg font-semibold">
-                    {title} <span className="text-sm font-normal text-slate-400">· {version.short}</span>
+                    {title} <span className="text-sm font-normal text-noche-400">· {version.short}</span>
                   </h2>
-                  <p className="mb-3 text-xs text-slate-500">
+                  <p className="mb-3 text-xs text-noche-500">
                     Haz clic en un versículo para proyectarlo. Usa ← → para pasar al anterior o siguiente.
                   </p>
                   <ol className="space-y-1">
@@ -234,11 +234,11 @@ export default function BiblePanel({
                               isLive
                                 ? "bg-red-500/10 ring-red-500"
                                 : inRange
-                                  ? "bg-amber-500/10 ring-amber-500/50"
-                                  : "ring-transparent hover:bg-slate-900"
+                                  ? "bg-vitral-500/10 ring-vitral-500/50"
+                                  : "ring-transparent hover:bg-noche-900"
                             }`}
                           >
-                            <sup className="mr-1.5 font-semibold text-amber-400">{n}</sup>
+                            <sup className="mr-1.5 font-semibold text-vitral-400">{n}</sup>
                             {t}
                           </button>
                         </li>
@@ -249,7 +249,7 @@ export default function BiblePanel({
               )
             )}
           </div>
-          <p className="border-t border-slate-800 px-3 py-1.5 text-[11px] text-slate-500">
+          <p className="border-t border-noche-800 px-3 py-1.5 text-[11px] text-noche-500">
             {version.name} · {version.note}
           </p>
         </div>
