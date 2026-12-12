@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import LoginRequired from "@/components/LoginRequired";
 import SlideView from "@/components/SlideView";
 import { BACKGROUNDS, SOLIDS, songSlides } from "@/lib/backgrounds";
 import { useRemoteControl, type RemoteCommand } from "@/lib/remote";
@@ -48,18 +49,7 @@ export default function Control() {
   if (!cloudConfigured())
     return <Centered>El control remoto todavía no está activado en este sitio.</Centered>;
   if (session === undefined) return <Centered>Cargando…</Centered>;
-  if (!session)
-    return (
-      <Centered>
-        <p className="mb-5">Entra con la misma cuenta que usas en la PC de cabina.</p>
-        <Link
-          href="/cuenta?next=/control"
-          className="inline-block rounded-lg bg-vitral-500 px-6 py-3 font-semibold text-noche-950"
-        >
-          Iniciar sesión
-        </Link>
-      </Centered>
-    );
+  if (!session) return <LoginRequired next="/control" />;
 
   const live = host?.live;
   const media = live?.media;

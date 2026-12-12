@@ -134,3 +134,32 @@ export function planLabel(profile: Profile | null, daysLeft: number | null): str
   if (profile.plan === "expired") return "Plan vencido";
   return null;
 }
+
+/**
+ * ¿Hay una sesión guardada en este equipo? Sin internet Supabase no puede
+ * renovar la sesión y responde «sin sesión»; con esto el operador sigue
+ * abriendo aunque se caiga el internet del templo.
+ */
+export function hasStoredSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return !!localStorage.getItem("lumen.auth");
+  } catch {
+    return false;
+  }
+}
+
+export function useOffline(): boolean {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const u = () => setOff(!navigator.onLine);
+    u();
+    window.addEventListener("online", u);
+    window.addEventListener("offline", u);
+    return () => {
+      window.removeEventListener("online", u);
+      window.removeEventListener("offline", u);
+    };
+  }, []);
+  return off;
+}
