@@ -20,7 +20,8 @@ import { ANIMATIONS, SPEEDS } from "@/lib/animations";
 import type { Slide } from "@/lib/slides";
 import { BACKGROUNDS, SOLIDS, songSlides } from "@/lib/backgrounds";
 import AccountButton from "@/components/AccountButton";
-import { useSession } from "@/lib/supabase";
+import { cloudConfigured, hasStoredSession, useOffline, useSession } from "@/lib/supabase";
+import LoginRequired from "@/components/LoginRequired";
 import { useCloudSync } from "@/lib/sync";
 import { useRemoteHost, type RemoteCommand } from "@/lib/remote";
 import {
@@ -36,6 +37,25 @@ import {
 } from "@/lib/store";
 
 export default function Operador() {
+  const session = useSession();
+  const offline = useOffline();
+  // ¿Hay una sesión guardada en este equipo? (se lee al abrir, no en el servidor)
+  const [stored, setStored] = useState<boolean | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStored(hasStoredSession());
+  }, []);
+  // Con cuentas activadas, el operador pide iniciar sesión. Si ya hay una
+  // sesión guardada, abre de inmediato (sin esperar a la nube), así funciona
+  // aunque se caiga el internet del templo.
+  if (cloudConfigured()) {
+    if (session === null && !(offline && stored)) return <LoginRequired next="/operador" />;
+    if (session === undefined && !stored) return <div className="h-screen bg-noche-950" />;
+  }
+  return <OperadorApp />;
+}
+
+function OperadorApp() {
   const session = useSession();
   const userId = session?.user.id ?? null;
   useCloudSync(userId);
