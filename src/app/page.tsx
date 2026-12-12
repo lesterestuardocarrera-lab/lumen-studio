@@ -1,5 +1,6 @@
-import Link from "next/link";
 import Logo, { LogoMark } from "@/components/Logo";
+import UserMenu from "@/components/UserMenu";
+import HeroActions from "@/components/HeroActions";
 
 const FEATURES = [
   {
@@ -15,6 +16,14 @@ const FEATURES = [
     d: "Abre la salida en la segunda pantalla con un clic. Pantalla negra, fondos y tamaño de letra al instante.",
   },
   {
+    t: "Desde tu iPad o celular",
+    d: "Con tu cuenta, las canciones se sincronizan solas y manejas la proyección aunque salgas de cabina.",
+  },
+  {
+    t: "Biblia incluida",
+    d: "Busca un pasaje y proyéctalo versículo por versículo, con la cita al pie.",
+  },
+  {
     t: "Funciona sin internet",
     d: "Tus canciones se guardan en el equipo. Si el internet del templo falla, el servicio sigue.",
   },
@@ -25,12 +34,7 @@ export default function Home() {
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#2e2480,transparent_60%)]">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo size={30} />
-        <Link
-          href="/operador"
-          className="rounded-md border border-noche-700 px-4 py-2 text-sm hover:bg-noche-900"
-        >
-          Entrar
-        </Link>
+        <UserMenu />
       </header>
 
       <section className="mx-auto max-w-4xl px-6 pb-16 pt-20 text-center">
@@ -47,23 +51,10 @@ export default function Home() {
           Pega la letra, se divide sola en diapositivas y la controlas desde el
           navegador. Sin instalar nada, a un precio que tu iglesia sí puede pagar.
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/operador"
-            className="rounded-lg bg-vitral-500 px-6 py-3 font-semibold text-noche-950 hover:bg-vitral-400"
-          >
-            Probar ahora gratis
-          </Link>
-          <a
-            href="#funciones"
-            className="rounded-lg border border-noche-700 px-6 py-3 hover:bg-noche-900"
-          >
-            Ver funciones
-          </a>
-        </div>
+        <HeroActions />
       </section>
 
-      <section id="funciones" className="mx-auto grid max-w-6xl gap-4 px-6 pb-24 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="funciones" className="mx-auto grid max-w-6xl gap-4 px-6 pb-24 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
           <div key={f.t} className="rounded-xl border border-noche-800 bg-noche-900/50 p-5">
             <h3 className="mb-2 font-display font-semibold text-vitral-300">{f.t}</h3>

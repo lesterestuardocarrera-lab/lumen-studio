@@ -4,8 +4,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { cloudConfigured, useSession } from "@/lib/supabase";
-import { useSyncStatus } from "@/lib/sync";
+import { cloudConfigured, planLabel, signOutHere, useProfile, useSession } from "@/lib/supabase";
+import { forgetSync, useSyncStatus } from "@/lib/sync";
 
 const STATUS: Record<string, [string, string]> = {
   ok: ["bg-vitral-400", "Canciones al día en la nube"],
@@ -18,7 +18,9 @@ const STATUS: Record<string, [string, string]> = {
 export default function AccountButton({ remotes }: { remotes: number }) {
   const session = useSession();
   const { status, error } = useSyncStatus();
+  const { profile, daysLeft } = useProfile(session);
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [origin, setOrigin] = useState("");
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -56,7 +58,11 @@ export default function AccountButton({ remotes }: { remotes: number }) {
         <div className="absolute right-0 z-30 mt-2 w-80 space-y-3 rounded-lg border border-noche-700 bg-noche-900 p-4 text-sm shadow-xl">
           <div>
             <div className="text-xs text-noche-400">Cuenta</div>
-            <div className="truncate font-medium">{session.user.email}</div>
+            {profile?.church_name && <div className="truncate font-semibold">{profile.church_name}</div>}
+            <div className="truncate text-noche-300">{session.user.email}</div>
+            {planLabel(profile, daysLeft) && (
+              <div className="mt-1 text-xs text-oro">{planLabel(profile, daysLeft)}</div>
+            )}
           </div>
           <div className="flex items-start gap-2">
             <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot}`} />
@@ -84,9 +90,23 @@ export default function AccountButton({ remotes }: { remotes: number }) {
                 : "Ningún aparato conectado todavía."}
             </p>
           </div>
-          <Link href="/cuenta" className="block text-center text-vitral-300 hover:underline">
-            Ver mi cuenta
-          </Link>
+          <div className="flex items-center justify-between border-t border-noche-800 pt-3">
+            <Link href="/cuenta" className="text-vitral-300 hover:underline">
+              Mi cuenta
+            </Link>
+            <button
+              onClick={async () => {
+                if (!confirmLogout) return setConfirmLogout(true);
+                await signOutHere();
+                forgetSync();
+                setOpen(false);
+                setConfirmLogout(false);
+              }}
+              className="rounded px-2 py-1 text-red-300 hover:bg-red-500/10"
+            >
+              {confirmLogout ? "¿Seguro? Pulsa otra vez" : "Cerrar sesión"}
+            </button>
+          </div>
         </div>
       )}
     </div>
