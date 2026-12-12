@@ -5,7 +5,7 @@ import { COLORS, FONTS, withDefaults, type TextStyle } from "@/lib/format";
 
 const btn = (on: boolean) =>
   `h-8 min-w-8 rounded-md px-2 text-sm ring-1 ${
-    on ? "bg-amber-500 text-slate-950 ring-amber-500" : "bg-slate-900 ring-slate-700 hover:bg-slate-800"
+    on ? "bg-vitral-500 text-noche-950 ring-vitral-500" : "bg-noche-900 ring-noche-700 hover:bg-noche-800"
   }`;
 
 export default function FormatPanel({
@@ -23,9 +23,9 @@ export default function FormatPanel({
   const set = (patch: Partial<TextStyle>) => onChange({ ...partial, ...patch });
 
   return (
-    <div className="space-y-4 rounded-lg bg-slate-900/60 p-3 ring-1 ring-slate-800">
+    <div className="space-y-4 rounded-lg bg-noche-900/60 p-3 ring-1 ring-noche-800">
       <div>
-        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-noche-400">
           Palabras seleccionadas
         </div>
         <div className="flex gap-1.5">
@@ -39,14 +39,14 @@ export default function FormatPanel({
             <u>U</u>
           </button>
         </div>
-        <p className="mt-1 text-[11px] leading-snug text-slate-500">
+        <p className="mt-1 text-[11px] leading-snug text-noche-500">
           Selecciona palabras en la letra y pulsa un botón. Se marcan así: **negrita**, *cursiva*,
           __subrayado__.
         </p>
       </div>
 
       <div>
-        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-noche-400">
           Texto completo
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -78,7 +78,7 @@ export default function FormatPanel({
         </div>
       </div>
 
-      <label className="block text-xs text-slate-400">
+      <label className="block text-xs text-noche-400">
         Tamaño: {Math.round(s.scale * 100)}%
         <input
           type="range"
@@ -87,12 +87,12 @@ export default function FormatPanel({
           step={0.05}
           value={s.scale}
           onChange={(e) => set({ scale: Number(e.target.value) })}
-          className="mt-1 w-full accent-amber-500"
+          className="mt-1 w-full accent-vitral-500"
         />
       </label>
 
       <div>
-        <div className="mb-1.5 text-xs text-slate-400">Alineación</div>
+        <div className="mb-1.5 text-xs text-noche-400">Alineación</div>
         <div className="flex gap-1.5">
           {(
             [
@@ -108,12 +108,12 @@ export default function FormatPanel({
         </div>
       </div>
 
-      <label className="block text-xs text-slate-400">
+      <label className="block text-xs text-noche-400">
         Tipografía
         <select
           value={s.font}
           onChange={(e) => set({ font: e.target.value })}
-          className="mt-1 w-full rounded-md bg-slate-900 px-2 py-1.5 text-sm text-slate-100 ring-1 ring-slate-700"
+          className="mt-1 w-full rounded-md bg-noche-900 px-2 py-1.5 text-sm text-noche-100 ring-1 ring-noche-700"
         >
           {FONTS.map((f) => (
             <option key={f.id} value={f.id} style={{ fontFamily: f.css }}>
@@ -124,14 +124,14 @@ export default function FormatPanel({
       </label>
 
       <div>
-        <div className="mb-1.5 text-xs text-slate-400">Color</div>
+        <div className="mb-1.5 text-xs text-noche-400">Color</div>
         <div className="flex flex-wrap items-center gap-1.5">
           {COLORS.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => set({ color: c })}
-              className={`h-7 w-7 rounded-full ring-2 ${s.color === c ? "ring-amber-400" : "ring-slate-700"}`}
+              className={`h-7 w-7 rounded-full ring-2 ${s.color === c ? "ring-vitral-400" : "ring-noche-700"}`}
               style={{ background: c }}
               title={c}
             />
@@ -149,7 +149,7 @@ export default function FormatPanel({
       <button
         type="button"
         onClick={() => onChange({})}
-        className="w-full rounded-md py-1.5 text-xs text-slate-400 ring-1 ring-slate-700 hover:bg-slate-800"
+        className="w-full rounded-md py-1.5 text-xs text-noche-400 ring-1 ring-noche-700 hover:bg-noche-800"
       >
         Restablecer formato
       </button>

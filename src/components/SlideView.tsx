@@ -84,7 +84,7 @@ export default function SlideView({
       {!blank && !hideText && slide?.footer && (
         <div
           key={`f|${state.animation}|${slide.footer}`}
-          className="absolute inset-x-0 bottom-[5cqh] text-center text-[4.5cqh] font-medium text-amber-200 [text-shadow:0_0.3cqh_1cqh_rgba(0,0,0,.6)]"
+          className="absolute inset-x-0 bottom-[5cqh] text-center text-[4.5cqh] font-medium text-vitral-200 [text-shadow:0_0.3cqh_1cqh_rgba(0,0,0,.6)]"
           style={animate ? lineAnimation(state.animation, state.animSpeed, lines.length) : {}}
         >
           {slide.footer}

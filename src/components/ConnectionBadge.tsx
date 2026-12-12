@@ -16,7 +16,7 @@ export default function ConnectionBadge() {
   }, []);
   if (online) return null;
   return (
-    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300 ring-1 ring-amber-500/30">
+    <span className="rounded-full bg-vitral-500/15 px-2 py-0.5 text-xs text-vitral-300 ring-1 ring-vitral-500/30">
       Sin conexión · todo sigue funcionando
     </span>
   );

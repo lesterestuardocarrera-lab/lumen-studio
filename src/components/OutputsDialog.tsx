@@ -11,7 +11,7 @@ import { detectScreens, openOutputs, supportsMultiScreen, type ScreenInfo } from
 import { newId } from "@/lib/store";
 
 const input =
-  "w-full rounded-md bg-slate-900 px-2 py-1.5 text-sm outline-none ring-1 ring-slate-700 focus:ring-amber-500";
+  "w-full rounded-md bg-noche-900 px-2 py-1.5 text-sm outline-none ring-1 ring-noche-700 focus:ring-vitral-500";
 
 export default function OutputsDialog({
   outputs,
@@ -94,12 +94,12 @@ export default function OutputsDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-slate-950 ring-1 ring-slate-700"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-noche-950 ring-1 ring-noche-700"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-noche-800 px-5 py-3">
           <h2 className="text-lg font-semibold">Configurar salidas</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white">
+          <button onClick={onClose} className="text-noche-400 hover:text-white">
             ✕
           </button>
         </div>
@@ -108,31 +108,31 @@ export default function OutputsDialog({
           {/* Pantallas */}
           <section>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-noche-400">
                 Pantallas disponibles
               </h3>
               <button
                 onClick={detect}
-                className="rounded-md border border-slate-700 px-3 py-1 text-sm hover:bg-slate-800"
+                className="rounded-md border border-noche-700 px-3 py-1 text-sm hover:bg-noche-800"
               >
                 Detectar pantallas
               </button>
             </div>
-            {msg && <p className="mb-2 rounded-md bg-amber-500/10 p-2 text-sm text-amber-200">{msg}</p>}
+            {msg && <p className="mb-2 rounded-md bg-vitral-500/10 p-2 text-sm text-vitral-200">{msg}</p>}
             {screens ? (
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {screens.map((s, i) => (
-                    <div key={s.key} className="rounded-lg bg-slate-900 p-3 ring-1 ring-slate-800">
+                    <div key={s.key} className="rounded-lg bg-noche-900 p-3 ring-1 ring-noche-800">
                       <div className="font-medium">{screenName(s, i)}</div>
-                      <div className="text-sm text-slate-400">
+                      <div className="text-sm text-noche-400">
                         {s.physicalWidth} × {s.physicalHeight} px
                       </div>
                     </div>
                   ))}
                 </div>
                 {screens.length === 1 && (
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-noche-400">
                     Solo veo una pantalla. Conecta el proyector y, en la configuración de pantalla de
                     tu computadora, elige «Extender» (no «Duplicar»). Luego pulsa «Detectar pantallas».
                   </p>
@@ -140,7 +140,7 @@ export default function OutputsDialog({
               </>
             ) : (
               !msg && (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-noche-400">
                   Pulsa «Detectar pantallas». La primera vez el navegador te pedirá permiso: acéptalo.
                 </p>
               )
@@ -150,30 +150,30 @@ export default function OutputsDialog({
           {/* Salidas */}
           <section>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Salidas</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-noche-400">Salidas</h3>
               <button
                 onClick={add}
-                className="rounded-md border border-slate-700 px-3 py-1 text-sm hover:bg-slate-800"
+                className="rounded-md border border-noche-700 px-3 py-1 text-sm hover:bg-noche-800"
               >
                 + Agregar salida
               </button>
             </div>
             <div className="space-y-3">
               {outputs.map((o) => (
-                <div key={o.id} className="rounded-lg bg-slate-900 p-4 ring-1 ring-slate-800">
+                <div key={o.id} className="rounded-lg bg-noche-900 p-4 ring-1 ring-noche-800">
                   <div className="mb-3 flex items-center gap-3">
                     <label className="flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
                         checked={o.enabled}
                         onChange={(e) => update(o.id, { enabled: e.target.checked })}
-                        className="accent-amber-500"
+                        className="accent-vitral-500"
                       />
                       Activa
                     </label>
                     <span
                       className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                        o.type === "stage" ? "bg-sky-500/15 text-sky-300" : "bg-amber-500/15 text-amber-300"
+                        o.type === "stage" ? "bg-sky-500/15 text-sky-300" : "bg-vitral-500/15 text-vitral-300"
                       }`}
                     >
                       {o.type === "stage" ? "🎤 Escenario" : "👥 Congregación"}
@@ -185,7 +185,7 @@ export default function OutputsDialog({
                     />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <label className="text-xs text-slate-400">
+                    <label className="text-xs text-noche-400">
                       Tipo
                       <select
                         value={o.type}
@@ -196,7 +196,7 @@ export default function OutputsDialog({
                         <option value="stage">Monitor de escenario</option>
                       </select>
                     </label>
-                    <label className="text-xs text-slate-400">
+                    <label className="text-xs text-noche-400">
                       Pantalla
                       <select
                         value={o.screenKey ?? ""}
@@ -214,7 +214,7 @@ export default function OutputsDialog({
                         )}
                       </select>
                     </label>
-                    <label className="text-xs text-slate-400">
+                    <label className="text-xs text-noche-400">
                       Resolución del lienzo
                       <select
                         value={o.resolution}
@@ -236,18 +236,18 @@ export default function OutputsDialog({
                           type="checkbox"
                           checked={o.showClock}
                           onChange={(e) => update(o.id, { showClock: e.target.checked })}
-                          className="accent-amber-500"
+                          className="accent-vitral-500"
                         />
                         Mostrar reloj
-                        <span className="text-xs text-slate-500">· letra blanca sobre negro, sin fondo ni animación</span>
+                        <span className="text-xs text-noche-500">· letra blanca sobre negro, sin fondo ni animación</span>
                       </label>
                     ) : (
-                      <span className="text-xs text-slate-500">Muestra la letra con el fondo y la animación elegidos.</span>
+                      <span className="text-xs text-noche-500">Muestra la letra con el fondo y la animación elegidos.</span>
                     )}
                     <div className="flex gap-2">
                       <button
                         onClick={() => test(o)}
-                        className="rounded-md bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700"
+                        className="rounded-md bg-noche-800 px-3 py-1 text-sm hover:bg-noche-700"
                       >
                         Probar
                       </button>
@@ -264,7 +264,7 @@ export default function OutputsDialog({
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-noche-500">
               La resolución del lienzo ajusta la proporción de la imagen (16:9, 4:3…) para que
               coincida con tu proyector. La resolución real de la pantalla se cambia en la
               configuración de pantalla de tu computadora.
@@ -272,10 +272,10 @@ export default function OutputsDialog({
           </section>
         </div>
 
-        <div className="flex justify-end border-t border-slate-800 px-5 py-3">
+        <div className="flex justify-end border-t border-noche-800 px-5 py-3">
           <button
             onClick={onClose}
-            className="rounded-md bg-amber-500 px-4 py-1.5 text-sm font-semibold text-slate-950 hover:bg-amber-400"
+            className="rounded-md bg-vitral-500 px-4 py-1.5 text-sm font-semibold text-noche-950 hover:bg-vitral-400"
           >
             Listo
           </button>

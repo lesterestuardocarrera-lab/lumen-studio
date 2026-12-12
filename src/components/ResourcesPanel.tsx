@@ -34,7 +34,7 @@ function Thumb({ item }: { item: MediaItem }) {
     };
   }, [item]);
   if (!url)
-    return <div className="aspect-video w-full animate-pulse bg-slate-800" />;
+    return <div className="aspect-video w-full animate-pulse bg-noche-800" />;
   return item.kind === "image" ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -151,12 +151,12 @@ export default function ResourcesPanel({
         className={
           compact
             ? "flex w-44 shrink-0 flex-col gap-1.5 text-xs"
-            : "flex flex-wrap items-center gap-2 border-b border-slate-800 p-3"
+            : "flex flex-wrap items-center gap-2 border-b border-noche-800 p-3"
         }
       >
         <button
           onClick={choose}
-          className={`rounded-md bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400 ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
+          className={`rounded-md bg-vitral-500 font-semibold text-noche-950 hover:bg-vitral-400 ${compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
         >
           📁 {folder || items ? "Cambiar carpeta" : "Elegir carpeta"}
         </button>
@@ -173,7 +173,7 @@ export default function ResourcesPanel({
         />
         {folder && (
           <span
-            className={`truncate text-slate-300 ${compact ? "" : "text-sm"}`}
+            className={`truncate text-noche-300 ${compact ? "" : "text-sm"}`}
           >
             {compact ? folder.name : `Carpeta: ${folder.name}`}
           </span>
@@ -181,13 +181,13 @@ export default function ResourcesPanel({
         {needsPermission && (
           <button
             onClick={reopen}
-            className={`rounded-md border border-amber-500 text-amber-300 ${compact ? "px-2 py-1" : "px-3 py-1.5 text-sm"}`}
+            className={`rounded-md border border-vitral-500 text-vitral-300 ${compact ? "px-2 py-1" : "px-3 py-1.5 text-sm"}`}
           >
             Abrir «{folder?.name}» otra vez
           </button>
         )}
         <div
-          className={`flex gap-1 rounded-md bg-slate-900 p-1 text-xs ${compact ? "w-full" : "ml-auto"}`}
+          className={`flex gap-1 rounded-md bg-noche-900 p-1 text-xs ${compact ? "w-full" : "ml-auto"}`}
         >
           {(
             [
@@ -199,7 +199,7 @@ export default function ResourcesPanel({
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`rounded px-2 py-1 ${compact ? "flex-1" : ""} ${filter === f ? "bg-slate-700" : "text-slate-400"}`}
+              className={`rounded px-2 py-1 ${compact ? "flex-1" : ""} ${filter === f ? "bg-noche-700" : "text-noche-400"}`}
             >
               {label}
             </button>
@@ -209,7 +209,7 @@ export default function ResourcesPanel({
           <select
             value={fit}
             onChange={(e) => setFit(e.target.value as LiveMedia["fit"])}
-            className="rounded-md bg-slate-900 px-1 py-1 ring-1 ring-slate-700"
+            className="rounded-md bg-noche-900 px-1 py-1 ring-1 ring-noche-700"
             title="Cómo se ajusta a la pantalla"
           >
             <option value="cover">Llenar la pantalla</option>
@@ -224,7 +224,7 @@ export default function ResourcesPanel({
               setItems(null);
               setSelected(null);
             }}
-            className="text-xs text-slate-500 hover:text-red-400"
+            className="text-xs text-noche-500 hover:text-red-400"
           >
             Olvidar carpeta
           </button>
@@ -239,15 +239,15 @@ export default function ResourcesPanel({
         }
       >
         {!items && !needsPermission && compact && (
-          <p className="max-w-md pt-2 text-xs leading-snug text-slate-500">
+          <p className="max-w-md pt-2 text-xs leading-snug text-noche-500">
             Elige una carpeta de tu computadora con imágenes o videos. No se
             suben a internet. Un clic: fondo de la letra · doble clic: pantalla
             completa.
           </p>
         )}
         {!items && !needsPermission && !compact && (
-          <div className="mx-auto mt-10 max-w-md text-center text-sm text-slate-400">
-            <p className="mb-2 text-base text-slate-200">
+          <div className="mx-auto mt-10 max-w-md text-center text-sm text-noche-400">
+            <p className="mb-2 text-base text-noche-200">
               Tus imágenes y videos, listos para proyectar
             </p>
             <p>
@@ -257,7 +257,7 @@ export default function ResourcesPanel({
               directamente de tu computadora.
             </p>
             {!supported && (
-              <p className="mt-3 text-amber-300">
+              <p className="mt-3 text-vitral-300">
                 En este navegador hay que elegir la carpeta cada vez. Con Chrome
                 o Edge se recuerda.
               </p>
@@ -268,17 +268,17 @@ export default function ResourcesPanel({
           <p
             className={
               compact
-                ? "text-[11px] text-slate-500"
-                : "mt-10 text-center text-sm text-slate-400"
+                ? "text-[11px] text-noche-500"
+                : "mt-10 text-center text-sm text-noche-400"
             }
           >
             Por seguridad, el navegador pide permiso cada vez que abres Lumen.
             Pulsa «Abrir «{folder?.name}» otra vez».
           </p>
         )}
-        {busy && <p className="text-sm text-slate-400">Leyendo la carpeta…</p>}
+        {busy && <p className="text-sm text-noche-400">Leyendo la carpeta…</p>}
         {items && !busy && shown.length === 0 && (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-noche-400">
             No encontré imágenes ni videos aquí (se aceptan JPG, PNG, GIF, WEBP,
             MP4, WEBM y MOV).
           </p>
@@ -313,13 +313,13 @@ export default function ResourcesPanel({
                   isLive
                     ? "ring-red-500"
                     : isSel
-                      ? "ring-amber-500"
-                      : "ring-transparent hover:ring-slate-600"
+                      ? "ring-vitral-500"
+                      : "ring-transparent hover:ring-noche-600"
                 }`}
               >
                 <Thumb item={it} />
                 <div
-                  className={`flex items-center gap-1 bg-slate-800 ${compact ? "px-1 py-0.5 text-[10px]" : "px-2 py-1 text-xs"}`}
+                  className={`flex items-center gap-1 bg-noche-800 ${compact ? "px-1 py-0.5 text-[10px]" : "px-2 py-1 text-xs"}`}
                 >
                   <span>{it.kind === "video" ? "🎬" : "🖼"}</span>
                   <span className="truncate">
@@ -337,7 +337,7 @@ export default function ResourcesPanel({
           className={
             compact
               ? "flex flex-wrap items-center gap-1.5 text-xs"
-              : "flex flex-wrap items-center gap-2 border-t border-slate-800 p-3 text-sm"
+              : "flex flex-wrap items-center gap-2 border-t border-noche-800 p-3 text-sm"
           }
         >
           <span
@@ -348,20 +348,20 @@ export default function ResourcesPanel({
           <select
             value={fit}
             onChange={(e) => setFit(e.target.value as LiveMedia["fit"])}
-            className={`rounded-md bg-slate-900 px-2 py-1.5 ring-1 ring-slate-700 ${compact ? "w-full" : ""}`}
+            className={`rounded-md bg-noche-900 px-2 py-1.5 ring-1 ring-noche-700 ${compact ? "w-full" : ""}`}
           >
             <option value="cover">Llenar la pantalla</option>
             <option value="contain">Mostrar completo</option>
           </select>
           <button
             onClick={() => project("slide")}
-            className={`rounded-md bg-amber-500 py-1.5 font-semibold text-slate-950 hover:bg-amber-400 ${compact ? "flex-1 px-1" : "px-3"}`}
+            className={`rounded-md bg-vitral-500 py-1.5 font-semibold text-noche-950 hover:bg-vitral-400 ${compact ? "flex-1 px-1" : "px-3"}`}
           >
             ▶ {compact ? "Pantalla completa" : "Proyectar"}
           </button>
           <button
             onClick={() => project("background")}
-            className={`rounded-md border border-slate-600 py-1.5 hover:bg-slate-800 ${compact ? "flex-1 px-1" : "px-3"}`}
+            className={`rounded-md border border-noche-600 py-1.5 hover:bg-noche-800 ${compact ? "flex-1 px-1" : "px-3"}`}
           >
             {compact ? "Fondo de la letra" : "Usar como fondo de la letra"}
           </button>

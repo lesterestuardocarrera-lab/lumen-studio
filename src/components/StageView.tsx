@@ -35,9 +35,9 @@ export default function StageView({
       className={`flex flex-col bg-black p-[2.5cqh] text-white ${className}`}
       style={{ containerType: "size" }}
     >
-      <div className="flex items-center justify-between text-[3.5cqh] text-slate-400">
+      <div className="flex items-center justify-between text-[3.5cqh] text-noche-400">
         <span className="truncate">
-          <span className="mr-[1.5cqh] rounded bg-slate-800 px-[1cqh] text-[2.4cqh] uppercase tracking-wide text-amber-400">
+          <span className="mr-[1.5cqh] rounded bg-noche-800 px-[1cqh] text-[2.4cqh] uppercase tracking-wide text-vitral-400">
             Escenario
           </span>
           {state.songTitle}
@@ -56,15 +56,15 @@ export default function StageView({
         ) : cur ? (
           cur.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>)
         ) : (
-          <p className="text-slate-600">—</p>
+          <p className="text-noche-600">—</p>
         )}
       </div>
-      <div className="flex-[1.4] border-t border-slate-700 pt-[1.5cqh]">
-        <div className="text-[2.8cqh] uppercase tracking-wide text-amber-400">
+      <div className="flex-[1.4] border-t border-noche-700 pt-[1.5cqh]">
+        <div className="text-[2.8cqh] uppercase tracking-wide text-vitral-400">
           Siguiente{nxt?.label ? ` · ${nxt.label}` : ""}
         </div>
-        <div className="text-[4.5cqh] leading-tight text-slate-300">
-          {nxt ? nxt.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>) : <p className="text-slate-600">Fin</p>}
+        <div className="text-[4.5cqh] leading-tight text-noche-300">
+          {nxt ? nxt.lines.map((l, i) => <p key={i}>{stripMarks(l)}</p>) : <p className="text-noche-600">Fin</p>}
         </div>
       </div>
     </div>

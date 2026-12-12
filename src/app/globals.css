@@ -1,12 +1,44 @@
 @import "tailwindcss";
 
+/* ---- Identidad visual «Vitral» ----
+   noche  = fondos y textos (azul noche)
+   vitral = color principal (turquesa)
+   añil, magenta y oro = acentos del vitral */
 @theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), system-ui, sans-serif;
+}
+
+@theme {
+  --color-noche-50: #f1f3fa;
+  --color-noche-100: #e3e7f3;
+  --color-noche-200: #c5cce3;
+  --color-noche-300: #aeb5cf;
+  --color-noche-400: #8a93b4;
+  --color-noche-500: #6e78a0;
+  --color-noche-600: #4a5379;
+  --color-noche-700: #2a3360;
+  --color-noche-800: #1c2448;
+  --color-noche-900: #151b3a;
+  --color-noche-950: #0b1026;
+
+  --color-vitral-50: #f0fdfa;
+  --color-vitral-100: #ccfbf1;
+  --color-vitral-200: #99f6e4;
+  --color-vitral-300: #5eead4;
+  --color-vitral-400: #2dd4bf;
+  --color-vitral-500: #14b8a6;
+  --color-vitral-600: #0d9488;
+  --color-vitral-700: #0f766e;
+
+  --color-anil: #6366f1;
+  --color-magenta: #d946ef;
+  --color-oro: #f2c14e;
 }
 
 body {
-  background: #020617;
-  color: #f1f5f9;
+  background: #0b1026;
+  color: #f1f3fa;
   font-family: var(--font-sans);
 }
 

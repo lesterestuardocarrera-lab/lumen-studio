@@ -31,7 +31,7 @@ export default function SongEditor({
 
   if (!slide) {
     return (
-      <div className="p-6 text-slate-400">
+      <div className="p-6 text-noche-400">
         Esta canción todavía no tiene letra. Pégala en la pestaña «Letra rápida».
       </div>
     );
@@ -87,18 +87,18 @@ export default function SongEditor({
         <div className="flex items-center justify-between text-sm">
           <span className="font-semibold">
             {slide.label || "Diapositiva"} · {idx + 1} de {slides.length}
-            {slideStyle && <span className="ml-2 text-xs text-amber-400">✎ formato propio</span>}
+            {slideStyle && <span className="ml-2 text-xs text-vitral-400">✎ formato propio</span>}
           </span>
           <span className="flex gap-1">
             <button
               onClick={() => setSelected(Math.max(idx - 1, 0))}
-              className="rounded bg-slate-800 px-2 py-0.5 hover:bg-slate-700"
+              className="rounded bg-noche-800 px-2 py-0.5 hover:bg-noche-700"
             >
               ←
             </button>
             <button
               onClick={() => setSelected(Math.min(idx + 1, slides.length - 1))}
-              className="rounded bg-slate-800 px-2 py-0.5 hover:bg-slate-700"
+              className="rounded bg-noche-800 px-2 py-0.5 hover:bg-noche-700"
             >
               →
             </button>
@@ -106,16 +106,16 @@ export default function SongEditor({
         </div>
         <SlideView
           state={{ ...live, slide, blank: false, hideText: false }}
-          className="aspect-video w-full rounded-lg ring-2 ring-amber-500"
+          className="aspect-video w-full rounded-lg ring-2 ring-vitral-500"
         />
-        <label className="block text-xs text-slate-400">
+        <label className="block text-xs text-noche-400">
           Texto de esta diapositiva (selecciona palabras para darles formato)
           <textarea
             ref={taRef}
             value={slide.lines.join("\n")}
             onChange={(e) => setSlideText(e.target.value)}
             rows={Math.max(2, slide.lines.length)}
-            className="mt-1 w-full resize-none rounded-md bg-slate-900 p-2 font-mono text-sm text-slate-100 outline-none ring-1 ring-slate-700 focus:ring-amber-500"
+            className="mt-1 w-full resize-none rounded-md bg-noche-900 p-2 font-mono text-sm text-noche-100 outline-none ring-1 ring-noche-700 focus:ring-vitral-500"
           />
         </label>
 
@@ -128,12 +128,12 @@ export default function SongEditor({
                 key={i}
                 onClick={() => setSelected(i)}
                 className={`overflow-hidden rounded-md text-left ring-2 ${
-                  i === idx ? "ring-amber-500" : "ring-transparent hover:ring-slate-600"
+                  i === idx ? "ring-vitral-500" : "ring-transparent hover:ring-noche-600"
                 }`}
               >
-                <div className="flex justify-between bg-slate-800 px-1.5 py-0.5 text-[10px]">
+                <div className="flex justify-between bg-noche-800 px-1.5 py-0.5 text-[10px]">
                   <span className="truncate">{sl.label || `Diapositiva ${i + 1}`}</span>
-                  <span className="text-amber-400">{custom ? "✎" : ""}</span>
+                  <span className="text-vitral-400">{custom ? "✎" : ""}</span>
                 </div>
                 <SlideView
                   state={{ ...live, slide: sl, blank: false, hideText: false }}
@@ -147,7 +147,7 @@ export default function SongEditor({
 
       {/* Panel de edición */}
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-900 p-1 text-xs">
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-noche-900 p-1 text-xs">
           {(
             [
               ["slide", "Esta diapositiva"],
@@ -157,7 +157,7 @@ export default function SongEditor({
             <button
               key={sc}
               onClick={() => setScope(sc)}
-              className={`rounded-md py-1.5 ${scope === sc ? "bg-amber-500 font-semibold text-slate-950" : "text-slate-400 hover:text-white"}`}
+              className={`rounded-md py-1.5 ${scope === sc ? "bg-vitral-500 font-semibold text-noche-950" : "text-noche-400 hover:text-white"}`}
             >
               {label}
             </button>
@@ -168,7 +168,7 @@ export default function SongEditor({
         ) : (
           <FormatPanel style={song.style} onChange={(st) => editSong({ style: st })} onWrap={wrap} />
         )}
-        <p className="text-[11px] leading-snug text-slate-500">
+        <p className="text-[11px] leading-snug text-noche-500">
           {scope === "slide"
             ? "Los cambios aplican solo a la diapositiva elegida, encima del formato de la canción."
             : "Los cambios aplican a todas las diapositivas (las que tienen formato propio lo conservan)."}

@@ -78,15 +78,15 @@ export default function YouTubePanel({
             }
           }}
           placeholder="Pega aquí el enlace de YouTube"
-          className="rounded-md bg-slate-900 px-2 py-1.5 text-sm outline-none ring-1 ring-slate-700 focus:ring-red-500"
+          className="rounded-md bg-noche-900 px-2 py-1.5 text-sm outline-none ring-1 ring-noche-700 focus:ring-red-500"
         />
         <button className="rounded-md bg-red-600 py-1.5 font-semibold text-white hover:bg-red-500">
           ▶ Proyectar
         </button>
         {error ? (
-          <p className="text-amber-300">{error}</p>
+          <p className="text-vitral-300">{error}</p>
         ) : (
-          <p className="leading-snug text-slate-500">
+          <p className="leading-snug text-noche-500">
             Al pegar el enlace se proyecta solo. Necesita internet; algunos
             videos no permiten reproducirse fuera de YouTube y pueden salir
             anuncios.
@@ -95,7 +95,7 @@ export default function YouTubePanel({
       </form>
       <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
         {recent.length === 0 && (
-          <p className="pt-2 text-xs text-slate-500">
+          <p className="pt-2 text-xs text-noche-500">
             Aquí aparecerán los videos que proyectes.
           </p>
         )}
@@ -107,7 +107,7 @@ export default function YouTubePanel({
             className={`w-40 shrink-0 self-start overflow-hidden rounded-lg ring-2 ${
               liveMedia?.ytId === r.id
                 ? "ring-red-500"
-                : "ring-transparent hover:ring-slate-600"
+                : "ring-transparent hover:ring-noche-600"
             }`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
