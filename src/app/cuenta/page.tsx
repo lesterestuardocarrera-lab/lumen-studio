@@ -28,7 +28,10 @@ type Msg = { ok: boolean; text: string } | null;
 export default function Cuenta() {
   const session = useSession();
   const [mode, setMode] = useState<Mode>("login");
-  const [next, setNext] = useState("/operador");
+  // A dónde ir después de entrar: si nadie lo pidió, se queda aquí para elegir
+  // entre el operador (PC) y el control remoto.
+  const [next, setNext] = useState<string | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
   const [welcome, setWelcome] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,14 +79,14 @@ export default function Cuenta() {
             Las cuentas todavía no están activadas en este sitio. Lumen funciona igual, guardando todo en
             este equipo.
           </p>
-        ) : session === undefined ? (
-          <p className="text-noche-400">Cargando…</p>
+        ) : session === undefined || redirecting ? (
+          <p className="py-6 text-center text-noche-300">{redirecting ? "Entrando…" : "Cargando…"}</p>
         ) : mode === "recovery" ? (
           <NewPassword title="Nueva contraseña" onDone={() => setMode("login")} />
         ) : session ? (
           <Account />
         ) : (
-          <AuthForm mode={mode} setMode={setMode} next={next} />
+          <AuthForm mode={mode} setMode={setMode} next={next} onRedirect={() => setRedirecting(true)} />
         )}
       </main>
     </div>
@@ -92,7 +95,26 @@ export default function Cuenta() {
 
 /* ---------- Sin sesión: entrar, crear cuenta, olvidé mi contraseña ---------- */
 
-function AuthForm({ mode, setMode, next }: { mode: Mode; setMode: (m: Mode) => void; next: string }) {
+function AuthForm({
+  mode,
+  setMode,
+  next,
+  onRedirect,
+}: {
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  next: string | null;
+  onRedirect: () => void;
+}) {
+  // Después de entrar: si venía del operador o del control, vuelve allá;
+  // si no, se queda en «Mi cuenta» para elegir PC o control remoto.
+  const finish = async () => {
+    if (next) {
+      onRedirect();
+      await syncNow();
+      window.location.href = next;
+    } else syncNow();
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [church, setChurch] = useState("");
@@ -115,8 +137,8 @@ function AuthForm({ mode, setMode, next }: { mode: Mode; setMode: (m: Mode) => v
       if (mode === "login") {
         const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        await syncNow();
-        window.location.href = next;
+        await finish();
+        return;
       } else if (mode === "signup") {
         const { data, error } = await sb.auth.signUp({
           email: email.trim(),
@@ -131,8 +153,8 @@ function AuthForm({ mode, setMode, next }: { mode: Mode; setMode: (m: Mode) => v
         if (data.user && data.user.identities?.length === 0)
           throw new Error("User already registered");
         if (data.session) {
-          await syncNow();
-          window.location.href = next;
+          await finish();
+          return;
         } else {
           setMsg({
             ok: true,
@@ -309,7 +331,8 @@ function Account() {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <p className="text-sm font-semibold text-noche-200">¿Qué quieres abrir en este aparato?</p>
+      <div className="-mt-3 grid gap-3 sm:grid-cols-2">
         <Link
           href="/operador"
           className="rounded-lg bg-vitral-500 px-4 py-3 text-center font-semibold text-noche-950 hover:bg-vitral-400"
